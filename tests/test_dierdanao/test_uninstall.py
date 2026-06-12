@@ -19,6 +19,8 @@ def _create_fake_skills(base_dir: Path, skill_names: list[str]):
         (skill_dir / "SKILL.md").write_text(f"# {name} skill")
 
 
+# UNINSTALL-001: basic uninstall
+# UNINSTALL-001
 
 def test_uninstall_removes_all_skills():
     """UNINSTALL-001: uninstall removes all tool skill dirs"""
@@ -43,6 +45,8 @@ def test_uninstall_removes_all_skills():
                 assert not (tmp_path / tool_dir / name).exists()
 
 
+# UNINSTALL-002: --tool flag
+# UNINSTALL-002
 
 def test_uninstall_tool_flag():
     """UNINSTALL-002: --tool flag only removes specified tool"""
@@ -64,6 +68,8 @@ def test_uninstall_tool_flag():
         assert (tmp_path / ".pi/skills/open-mem").exists()
 
 
+# UNINSTALL-003: --global flag
+# UNINSTALL-003
 
 def test_uninstall_global_flag(monkeypatch):
     """UNINSTALL-003: --global removes skills from global directories"""
@@ -86,6 +92,8 @@ def test_uninstall_global_flag(monkeypatch):
         assert not (global_path / "open-mem").exists()
 
 
+# UNINSTALL-004: missing dirs
+# UNINSTALL-004
 
 def test_uninstall_skip_missing():
     """UNINSTALL-004: uninstall handles missing directories without error"""
@@ -100,9 +108,11 @@ def test_uninstall_skip_missing():
         assert result.exit_code == 0
 
 
+# UNINSTALL-006: --purge-data project
+# UNINSTALL-006
 
-def test_uninstall_purge_data():
-    """UNINSTALL-005: --purge-data removes .open-mem/ directory"""
+def test_uninstall_purge_data_project():
+    """UNINSTALL-006: --purge-data project removes .open-mem/ directory"""
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
         data_dir = tmp_path / ".open-mem"
@@ -112,7 +122,7 @@ def test_uninstall_purge_data():
         old_cwd = Path.cwd()
         os.chdir(tmp_path)
         try:
-            result = runner.invoke(app, ["uninstall", "--purge-data"])
+            result = runner.invoke(app, ["uninstall", "--purge-data", "project"])
         finally:
             os.chdir(old_cwd)
 
@@ -120,23 +130,81 @@ def test_uninstall_purge_data():
         assert not data_dir.exists()
 
 
+# UNINSTALL-006 (no data)
+# UNINSTALL-006
 
-def test_uninstall_purge_data_no_data():
-    """UNINSTALL-006: --purge-data does not error when no .open-mem/ exists"""
+def test_uninstall_purge_data_project_no_data():
+    """UNINSTALL-006: --purge-data project does not error when no .open-mem/"""
     with tempfile.TemporaryDirectory() as tmp:
         old_cwd = Path.cwd()
         os.chdir(tmp)
         try:
-            result = runner.invoke(app, ["uninstall", "--purge-data"])
+            result = runner.invoke(app, ["uninstall", "--purge-data", "project"])
         finally:
             os.chdir(old_cwd)
 
         assert result.exit_code == 0
 
 
+# UNINSTALL-007: --purge-data global
+# UNINSTALL-007
+
+def test_uninstall_purge_data_global(monkeypatch):
+    """UNINSTALL-007: --purge-data global removes ~/.open-mem/data/"""
+    with tempfile.TemporaryDirectory() as tmp_home:
+        tmp_home_path = Path(tmp_home)
+        monkeypatch.setattr(Path, "home", lambda: tmp_home_path)
+
+        global_data = tmp_home_path / ".open-mem" / "data"
+        global_data.mkdir(parents=True, exist_ok=True)
+        (global_data / "test.txt").write_text("global data")
+
+        old_cwd = Path.cwd()
+        os.chdir(tmp_home_path)
+        try:
+            result = runner.invoke(app, ["uninstall", "--purge-data", "global"])
+        finally:
+            os.chdir(old_cwd)
+
+        assert result.exit_code == 0
+        assert not global_data.exists()
+
+
+# UNINSTALL-008: --purge-data both
+# UNINSTALL-008
+
+def test_uninstall_purge_data_both(monkeypatch):
+    """UNINSTALL-008: --purge-data both removes both .open-mem/ and ~/.open-mem/data/"""
+    with tempfile.TemporaryDirectory() as tmp_home:
+        tmp_home_path = Path(tmp_home)
+        monkeypatch.setattr(Path, "home", lambda: tmp_home_path)
+
+        # Create both project-level and global data
+        project_data = tmp_home_path / ".open-mem"
+        project_data.mkdir(parents=True, exist_ok=True)
+        (project_data / "test.txt").write_text("project data")
+
+        global_data = tmp_home_path / ".open-mem" / "data"
+        global_data.mkdir(parents=True, exist_ok=True)
+        (global_data / "test.txt").write_text("global data")
+
+        old_cwd = Path.cwd()
+        os.chdir(tmp_home_path)
+        try:
+            result = runner.invoke(app, ["uninstall", "--purge-data", "both"])
+        finally:
+            os.chdir(old_cwd)
+
+        assert result.exit_code == 0
+        assert not project_data.exists()
+        assert not global_data.exists()
+
+
+# UNINSTALL-009: --all
+# UNINSTALL-009,UNINSTALL-012
 
 def test_uninstall_all_flag(monkeypatch):
-    """UNINSTALL-007: --all removes skills, data, and shows pip hint"""
+    """UNINSTALL-009,UNINSTALL-012: --all removes skills, data, and shows pip hint"""
     with tempfile.TemporaryDirectory() as tmp_home:
         tmp_home_path = Path(tmp_home)
         monkeypatch.setattr(Path, "home", lambda: tmp_home_path)
@@ -159,17 +227,21 @@ def test_uninstall_all_flag(monkeypatch):
         assert "pip uninstall" in result.output
 
 
+# UNINSTALL-010: unknown tool
+# UNINSTALL-010
 
 def test_uninstall_unknown_tool():
-    """UNINSTALL-008: unknown --tool value prints error and exits with code 1"""
+    """UNINSTALL-010: unknown --tool value prints error and exits with code 1"""
     result = runner.invoke(app, ["uninstall", "--tool", "unknown-tool"])
     assert result.exit_code == 1
     assert "Unknown tool" in result.output
 
 
+# UNINSTALL-011: restart message
+# UNINSTALL-011
 
 def test_uninstall_shows_restart_message():
-    """UNINSTALL-009: uninstall outputs restart hint after completion"""
+    """UNINSTALL-011: uninstall outputs restart hint after completion"""
     with tempfile.TemporaryDirectory() as tmp:
         old_cwd = Path.cwd()
         os.chdir(tmp)

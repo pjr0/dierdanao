@@ -114,8 +114,9 @@ def uninstall(
     tool: str = typer.Option(
         None, "--tool", help="Target tool: opencode, claude-code, pi (default: all)"
     ),
-    purge_data: bool = typer.Option(
-        False, "--purge-data", help="Also delete memory data directory"
+    purge_data: str = typer.Option(
+        "", "--purge-data",
+        help="Delete memory data: project, global, both, or empty for interactive mode"
     ),
     all_remove: bool = typer.Option(
         False, "--all", help="Remove skills, data, and show pip uninstall hint"
@@ -137,7 +138,7 @@ def uninstall(
         _remove_all(dest)
 
     if purge_data or all_remove:
-        _remove_data()
+        _remove_data(purge_data if not all_remove else "")
 
     if all_remove:
         typer.secho("\nRun 'pip uninstall dierdanao -y' to fully remove the package.", bold=True)
@@ -166,14 +167,28 @@ def _remove_all(dest_dir: Path) -> dict[str, str]:
     return results
 
 
-def _remove_data():
-    """Remove memory data directory."""
-    data_dir = Path.cwd() / ".open-mem"
-    if data_dir.exists():
-        shutil.rmtree(data_dir)
-        typer.secho("  ✓ Memory data removed", fg=typer.colors.GREEN)
-    else:
-        typer.secho("  - No .open-mem data found", fg=typer.colors.YELLOW)
+def _remove_data(level: str = "project"):
+    """Remove memory data directories based on level: project, global, both, or empty for interactive."""
+    valid = {"project", "global", "both", ""}
+    if level not in valid:
+        typer.secho(f"Unknown purge-data value: {level}. Use project, global, or both.", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1)
+
+    if level in ("project", "both", ""):
+        project_dir = Path.cwd() / ".open-mem"
+        if project_dir.exists():
+            shutil.rmtree(project_dir)
+            typer.secho("  Memory data removed (.open-mem/)", fg=typer.colors.GREEN)
+        elif level != "":
+            typer.secho("  No .open-mem/ data found", fg=typer.colors.YELLOW)
+
+    if level in ("global", "both"):
+        global_dir = Path.home() / ".open-mem" / "data"
+        if global_dir.exists():
+            shutil.rmtree(global_dir)
+            typer.secho("  Global data removed (~/.open-mem/data/)", fg=typer.colors.GREEN)
+        else:
+            typer.secho("  No ~/.open-mem/data/ found", fg=typer.colors.YELLOW)
 
 
 if __name__ == "__main__":
