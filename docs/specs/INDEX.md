@@ -55,7 +55,7 @@
 | dierdanao uninstall | `dierdanao-uninstall.md` | stable | 从 AI 工具目录卸载 skill 文件 |
 | dierdanao init | `dierdanao-init.md` | planned | 部署 skill 到 AI 工具目录 |
 | open-mem | `open-mem.md` | stable | 核心记忆引擎（CRUD、压缩、去重、索引修复） |
-| open-mem-client | `open-mem-client.md` | planned | Python 客户端库 |
+| open-mem-client | `open-mem-client.md` | stable | Python 客户端库（subprocess + retry + 类型安全） |
 | open-mem-doctor | `open-mem-doctor.md` | stable | 14 项健康诊断检查 |
 | contradiction-finder | `contradiction-finder.md` | stable | 语义矛盾检测 |
 | gap-detector | `gap-detector.md` | stable | 知识空白扫描 |

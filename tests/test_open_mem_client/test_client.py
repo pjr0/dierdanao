@@ -40,6 +40,7 @@ def mock_subprocess(stdout: str, returncode: int = 0, stderr: str = ""):
 # ── OpenMemClient tests ─────────────────────────────────────────────────
 
 class TestClientAdd:
+    # CLIENT-001
     def test_add_returns_dict(self):
         expected = {"status": "success", "memory_id": "mem_abc123", "content": "test"}
         with patch("subprocess.run", return_value=mock_subprocess(json.dumps(expected))):
@@ -50,6 +51,7 @@ class TestClientAdd:
 
 
 class TestClientSearch:
+    # CLIENT-003
     def test_search_returns_search_results(self):
         output = json.dumps([SAMPLE_SEARCH_RESULT])
         with patch("subprocess.run", return_value=mock_subprocess(output)):
@@ -60,6 +62,7 @@ class TestClientSearch:
         assert results[0].id == "mem_abc123"
         assert results[0].score == 0.87
 
+    # CLIENT-003
     def test_search_handles_results_field(self):
         output = json.dumps({"status": "success", "results": [SAMPLE_SEARCH_RESULT]})
         with patch("subprocess.run", return_value=mock_subprocess(output)):
@@ -68,6 +71,7 @@ class TestClientSearch:
         assert len(results) == 1
         assert results[0].id == "mem_abc123"
 
+    # CLIENT-003
     def test_search_handles_matches_field(self):
         output = json.dumps({"status": "success", "matches": [SAMPLE_SEARCH_RESULT]})
         with patch("subprocess.run", return_value=mock_subprocess(output)):
@@ -76,6 +80,7 @@ class TestClientSearch:
         assert len(results) == 1
         assert results[0].id == "mem_abc123"
 
+    # CLIENT-003
     def test_search_empty(self):
         with patch("subprocess.run", return_value=mock_subprocess("[]")):
             client = OpenMemClient()
@@ -84,6 +89,7 @@ class TestClientSearch:
 
 
 class TestClientList:
+    # CLIENT-004
     def test_list_returns_memories(self):
         output = json.dumps([SAMPLE_MEMORY])
         with patch("subprocess.run", return_value=mock_subprocess(output)):
@@ -93,6 +99,7 @@ class TestClientList:
         assert isinstance(memories[0], Memory)
         assert memories[0].id == "mem_abc123"
 
+    # CLIENT-005
     def test_list_all(self):
         output = json.dumps([SAMPLE_MEMORY])
         with patch("subprocess.run", return_value=mock_subprocess(output)):
@@ -102,6 +109,7 @@ class TestClientList:
 
 
 class TestClientStats:
+    # CLIENT-006
     def test_stats_returns_dict(self):
         output = json.dumps({"total_memories": 5, "vector_dimension": 768})
         with patch("subprocess.run", return_value=mock_subprocess(output)):
@@ -111,6 +119,7 @@ class TestClientStats:
 
 
 class TestClientDelete:
+    # CLIENT-006
     def test_delete_returns_dict(self):
         output = json.dumps({"status": "success", "memory_id": "mem_abc"})
         with patch("subprocess.run", return_value=mock_subprocess(output)):
@@ -120,6 +129,7 @@ class TestClientDelete:
 
 
 class TestClientUpdate:
+    # CLIENT-006
     def test_update_returns_dict(self):
         output = json.dumps({"status": "success", "memory_id": "mem_abc", "content": "updated"})
         with patch("subprocess.run", return_value=mock_subprocess(output)):
@@ -131,24 +141,28 @@ class TestClientUpdate:
 # ── Error handling tests ────────────────────────────────────────────────
 
 class TestClientErrors:
+    # CLIENT-008
     def test_file_not_found(self):
         with patch("subprocess.run", side_effect=FileNotFoundError()):
             client = OpenMemClient()
             with pytest.raises(OpenMemNotFound):
                 client.search("test")
 
+    # CLIENT-008
     def test_timeout(self):
         with patch("subprocess.run", side_effect=subprocess.TimeoutExpired(cmd="open-mem", timeout=30)):
             client = OpenMemClient()
             with pytest.raises(OpenMemTimeout):
                 client.search("test")
 
+    # CLIENT-008
     def test_nonzero_exit(self):
         with patch("subprocess.run", return_value=mock_subprocess("", returncode=1, stderr="error msg")):
             client = OpenMemClient()
             with pytest.raises(OpenMemError, match="exited with code 1"):
                 client.search("test")
 
+    # CLIENT-008
     def test_invalid_json(self):
         with patch("subprocess.run", return_value=mock_subprocess("not json")):
             client = OpenMemClient()
@@ -159,6 +173,7 @@ class TestClientErrors:
 # ── Retry behavior tests ────────────────────────────────────────────────
 
 class TestClientRetry:
+    # CLIENT-007
     def test_retry_on_failure_then_succeed(self):
         fail = mock_subprocess("", returncode=1, stderr="transient error")
         success = mock_subprocess(json.dumps([SAMPLE_SEARCH_RESULT]))
@@ -168,6 +183,7 @@ class TestClientRetry:
         assert len(results) == 1
         assert mock_run.call_count == 3
 
+    # CLIENT-007
     def test_retry_exhausted(self):
         fail = mock_subprocess("", returncode=1, stderr="persistent error")
         with patch("subprocess.run", return_value=fail) as mock_run:
@@ -181,6 +197,7 @@ class TestClientRetry:
 # ── Direct subprocess args tests ────────────────────────────────────────
 
 class TestClientSubprocessArgs:
+    # CLIENT-009
     def test_search_args(self):
         output = json.dumps([SAMPLE_SEARCH_RESULT])
         with patch("subprocess.run", return_value=mock_subprocess(output)) as mock_run:
