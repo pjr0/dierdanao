@@ -29,3 +29,11 @@ Thumbs.db
 
 # Environment
 .env
+
+# Temp
+spec/archive/
+
+# Agent work directories
+.claude/
+.pi/
+.sisyphus/

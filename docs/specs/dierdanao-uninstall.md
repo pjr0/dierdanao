@@ -149,8 +149,7 @@ diff <(grep -o 'UNINSTALL-[0-9]\+' docs/specs/dierdanao-uninstall.md | sort) \
 
 ## 5. 交付物清单
 
-| 文件 | 说明 |
-|------|------|
-| `src/dierdanao/cli/main.py` | uninstall 命令实现（`_remove_all`, `_remove_data`） |
-| `tests/test_cli_uninstall.py` | 完整测试套件（9 个测试，覆盖 10 条需求） |
-| `docs/specs/dierdanao-uninstall.md` | 本文档 |
+| 文件 | 项目路径 | 说明 |
+|------|------|------|
+| `main.py` | `src/dierdanao/cli/main.py` | uninstall 命令实现（`_remove_all`, `_remove_data`） |
+| `tests/` | `tests/test_cli_uninstall.py` | 完整测试套件（9 个测试，覆盖 10 条需求） |

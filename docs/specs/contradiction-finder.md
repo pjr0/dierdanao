@@ -44,7 +44,7 @@ contradiction-finder 是一个矛盾检测扫描器。它不调用任何外部 A
 3. 筛选相似度高于 `--similarity-threshold`（默认 0.75）的记忆对
 4. 对每一对候选，检测对立证据：
    - **关键词对立**：在记忆 A、B 的关键词中，出现内建对立词对（如"优点/缺点"、"支持/反对"、"单体/微服务"等）
-   - **否定模式**：记忆 A 中包含否定词（如"不是"、"错误"、"不应该"）且记忆 B 中相同位置的语义呈现肯定形式
+   - **否定模式**：记忆 A 中包含否定词（如"不是"、"错误"、"不应该"）且记忆 B 中相同位置的语义呈现肯定形式（简化规则：若 A 出现否定词而 B 不出现，且相似度极高）
    - **元数据冲突**：若记忆的元数据包含 `stance` 或 `viewpoint` 字段且值相反（如 positive vs negative）
 5. 汇总所有候选矛盾，按相似度降序排列，输出结构化报告
 6. 不进行任何最终矛盾判定
@@ -243,10 +243,10 @@ contradiction-finder [OPTIONS]
 
 | 文件 | 项目路径 | 说明 |
 |------|---------|------|
-| `contradiction_finder/cli.py` | `src/dierdanao/contradiction_finder/cli.py` | CLI 入口，typer 实现 |
-| `contradiction_finder/contradiction.py` | `src/dierdanao/contradiction_finder/contradiction.py` | 矛盾检测核心逻辑（相似度矩阵、证据收集） |
-| `contradiction_finder/dictionary.py` | `src/dierdanao/contradiction_finder/dictionary.py` | 内建对立词库管理 |
-| `contradiction_finder/models.py` | `src/dierdanao/contradiction_finder/models.py` | 数据模型（Memory, Contradiction, Evidence） |
+| `cli.py` | `src/dierdanao/contradiction_finder/cli.py` | CLI 入口，typer 实现 |
+| `contradiction.py` | `src/dierdanao/contradiction_finder/contradiction.py` | 矛盾检测核心逻辑（相似度矩阵、证据收集） |
+| `dictionary.py` | `src/dierdanao/contradiction_finder/dictionary.py` | 内建对立词库管理 |
+| `models.py` | `src/dierdanao/contradiction_finder/models.py` | 数据模型（Memory, Contradiction, Evidence） |
 | `SKILL.md` | `src/dierdanao/skills/contradiction-finder/SKILL.md` | AI Agent Skill 文件 |
 | `tests/` | `tests/test_contradiction_finder/` | 单元测试与集成测试 |
 

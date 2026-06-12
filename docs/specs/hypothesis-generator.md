@@ -230,9 +230,9 @@ hypothesis-generator [OPTIONS]
 
 | 文件 | 项目路径 | 说明 |
 |------|---------|------|
-| `hypothesis_generator/cli.py` | `src/dierdanao/hypothesis_generator/cli.py` | CLI 入口，typer 实现 |
-| `hypothesis_generator/rules.py` | `src/dierdanao/hypothesis_generator/rules.py` | 推理规则引擎（6 条规则） |
-| `hypothesis_generator/engine.py` | `src/dierdanao/hypothesis_generator/engine.py` | 假设生成核心逻辑（检索+规则调用+排序） |
+| `cli.py` | `src/dierdanao/hypothesis_generator/cli.py` | CLI 入口，typer 实现 |
+| `rules.py` | `src/dierdanao/hypothesis_generator/rules.py` | 推理规则引擎（6 条规则） |
+| `engine.py` | `src/dierdanao/hypothesis_generator/engine.py` | 假设生成核心逻辑（检索+规则调用+排序） |
 | `SKILL.md` | `src/dierdanao/skills/hypothesis-generator/SKILL.md` | AI Agent Skill 文件 |
 | `tests/` | `tests/test_hypothesis_generator/` | 单元测试与集成测试 |
 

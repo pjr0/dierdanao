@@ -68,6 +68,7 @@ knowledge-linker <content> [OPTIONS]
 | `content` | str (位置) | 待查询的新知识文本，必填 | - |
 | `--top-k` | int | 从 open-mem 检索的记忆数量 | 5 |
 | `--threshold` | float | 相似度阈值，只返回分数 >= 此值的记忆 | 0.65 |
+| `--fuzzy-threshold` | float | 强相关阈值，分数 >= 此值标记为 strong，介于 threshold 和此值之间标记为 weak | 0.80 |
 | `--output` | str | 输出格式：json 或 markdown | json |
 | `--open-mem-path` | str | open-mem 可执行文件路径 | open-mem |
 | `--include-metadata` | flag | 在输出中包含元数据字段 | False |
@@ -162,6 +163,7 @@ knowledge-linker <content> [OPTIONS]
 - **LINK-003**: Markdown 输出 — 包含表格和提示语，不含分析结论
 - **LINK-004**: open-mem 不可用 — 错误提示并退出码 1
 - **LINK-005**: 空结果 — 无匹配或全部低于阈值时不崩溃
+- **LINK-006**: fuzzy-threshold — 自定义 `--fuzzy-threshold` 区分 strong/weak 标签，JSON 中对应 `strength` 字段
 
 ---
 
@@ -174,6 +176,7 @@ knowledge-linker <content> [OPTIONS]
 | LINK-003 | `test_output_markdown`, `test_output_markdown_no_analysis` |
 | LINK-004 | `test_search_error`, `test_open_mem_search_error` |
 | LINK-005 | `test_empty_results` |
+| LINK-006 | `test_fuzzy_threshold_custom` |
 
 ---
 
@@ -200,7 +203,7 @@ knowledge-linker <content> [OPTIONS]
 
 | 文件 | 项目路径 | 说明 |
 |------|---------|------|
-| `knowledge_linker/cli.py` | `src/dierdanao/knowledge_linker/cli.py` | CLI 入口，typer 实现 |
+| `cli.py` | `src/dierdanao/knowledge_linker/cli.py` | CLI 入口，typer 实现 |
 | `SKILL.md` | `src/dierdanao/skills/knowledge-linker/SKILL.md` | 内嵌完整分析指引的 AI Agent Skill 文件 |
 | `tests/` | `tests/test_knowledge_linker/` | 单元测试与集成测试 |
 
