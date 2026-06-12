@@ -1,84 +1,106 @@
-# dierdanao — Second Brain（第二大脑）
+# 🧠 dierdanao — Second Brain（第二大脑）
 
-**通用本地记忆引擎生态系统**，基于 FAISS + SQLite 构建，由 AI Coding Agent（OpenCode / Claude Code / Pi）编排驱动。所有数据 100% 本地存储，无需任何云端依赖。
+**你的 AI 外脑。** 一个完全本地运行、不依赖任何云服务的个人知识引擎。让你的 AI Agent（Claude Code / OpenCode / Pi）拥有持久记忆，随时检索、关联、洞察。
+
+```bash
+pip install -e . && dierdanao init    # 30 秒上手
+```
+
+---
+
+## 为什么你需要它？
+
+每次对话结束，你的 AI 助手就忘了你们讨论过什么。
+
+dierdanao 给它装上了"记忆硬盘"：
+
+- **记住一切**：知识、决策、灵感，语义级存储
+- **随时检索**：问一句就能找到，不需要精确匹配
+- **自动关联**：发现矛盾、识别空白、生成新想法
+- **100% 本地**：数据在你手上，无需联网，零隐私风险
+
+---
 
 ## 快速安装
 
-### 方式一：AI 自主安装（推荐）
+### AI 自主安装（推荐）
 
-将以下提示词粘贴到你的 AI Coding Agent 中：
+将以下提示词直接粘贴给你的 AI 助手：
 
 > 请帮我完成以下步骤：
-> 1. 克隆仓库：`git clone https://github.com/你的用户名/dierdanao.git && cd dierdanao`
+> 1. 克隆仓库：`git clone https://gitee.com/pjr0/dierdanao.git && cd dierdanao`
 > 2. 运行安装脚本：`bash install.sh`
 > 3. 部署技能文件：`dierdanao init`
 > 4. 验证安装：`open-mem-doctor --output json`
 >
-> **关于第 3 步的技能部署**：
-> - 如果用户只说"帮我安装"，请判断你自己是哪个 AI Agent（Claude Code / OpenCode / Pi），然后安装到自身
-> - 如果用户指定了工具（如"安装到 Pi"），请忽略自身身份，安装到指定工具
+> **关于第 3 步**：
+> - 如果用户只说"帮我安装"，判断你是什么 AI 工具，装到自身
+> - 如果用户指定了工具（如"安装到 Pi"），装到指定工具
 >
-> **如果遇到权限错误**：尝试在命令前加 `sudo`，或检查目录权限
+> 遇到权限错误时尝试 `sudo`，或检查目录权限。
 
-### 方式二：手动安装
+### 手动安装
 
 ```bash
-git clone https://github.com/你的用户名/dierdanao.git
+git clone https://gitee.com/pjr0/dierdanao.git
 cd dierdanao
-bash install.sh
-dierdanao init
+bash install.sh      # 自动完成所有安装
+dierdanao init       # 部署 AI Agent 技能
 ```
 
-## 组件一览
+---
 
-| 模块 | CLI 命令 | 功能 |
-|---|---|---|
-| **open-mem** | `open-mem` | 持久化语义记忆引擎，FAISS 向量索引 + SQLite 元数据 |
-| **open-mem-client** | （库） | Python 类型安全客户端，封装 open-mem CLI 调用 |
-| **open-mem-doctor** | `open-mem-doctor` | 14 项健康检查：引擎 + 工具链 |
-| **contradiction-finder** | `contradiction-finder` | 通过语义相似度检测知识矛盾 |
-| **gap-detector** | `gap-detector` | 通过聚类分析发现知识空白 |
-| **hypothesis-generator** | `hypothesis-generator` | 从记忆模式中挖掘潜在假设 |
-| **knowledge-linker** | `knowledge-linker` | 发现知识条目之间的语义关联 |
-| **knowledge-synthesis** | `knowledge-synthesis` | 聚合关联记忆供综合推理 |
+## 8 个工具，一个生态
 
-## 数据存储
+| 工具 | 用途 | 一句话 |
+|------|------|--------|
+| **open-mem** 🧩 | 核心记忆引擎 | 存进去、搜出来，一切知识的基础 |
+| **open-mem-doctor** 🏥 | 健康诊断 | 14 项检查，一键定位问题 |
+| **knowledge-linker** 🔗 | 关联发现 | 新知识进来，自动关联已有记忆 |
+| **contradiction-finder** ⚡ | 矛盾检测 | 发现知识库中的观点冲突 |
+| **gap-detector** 🕳️ | 空白扫描 | 告诉你该补什么知识 |
+| **hypothesis-generator** 💡 | 假设生成 | 从已有知识推导新想法 |
+| **knowledge-synthesis** 🧪 | 知识合成 | 聚合主题下的记忆，供 AI 提炼总结 |
+| **open-mem-client** 📦 | 客户端库 | 给其他工具调用的 Python SDK |
 
-支持两种存储模式：
+---
 
-- **项目级**（推荐）：在项目目录下创建 `.open-mem/`，open-mem 会自动从当前目录向上查找并使用它
-- **全局回退**：`~/.open-mem/data/`，当未检测到项目级 `.open-mem/` 时使用
+## 使用场景
 
-可通过环境变量 `OPENMEM_DATA_DIR` 覆盖数据目录。
+| 场景 | 推荐工具 | 教程 |
+|------|---------|------|
+| 构建个人知识库，随时检索 | `open-mem` | [教程](docs/tutorials/01-personal-knowledge-base.md) |
+| 发现知识矛盾 | `contradiction-finder` | [教程](docs/tutorials/02-contradiction-detection.md) |
+| 识别知识盲区 | `gap-detector` | [教程](docs/tutorials/03-gap-detection.md) |
+| 激发新想法 | `hypothesis-generator` | [教程](docs/tutorials/04-hypothesis-generation.md) |
+
+---
 
 ## 配置
 
-编辑 `~/.open-mem/config.yaml`：
+启动一个本地 Embedding 服务（如 [llama.cpp](https://github.com/ggerganov/llama.cpp)），或使用任意 OpenAI 兼容接口：
 
 ```yaml
+# ~/.open-mem/config.yaml
 embedding:
   base_url: http://localhost:8080/v1
   model: default
   api_key: sk-noop
-
-memory:
-  compression_threshold: 50
-  dedup_threshold: 0.92
-  dedup_strategy: merge
 ```
 
-也支持环境变量覆盖（优先级高于配置文件）：
+也支持环境变量：
 
 | 变量 | 默认值 | 说明 |
-|---|---|---|
-| `OPENMEM_DATA_DIR` | 自动检测 | 数据存储目录 |
+|------|--------|------|
 | `OPENMEM_EMBEDDING_BASE_URL` | `http://localhost:8080/v1` | Embedding API 地址 |
-| `OPENMEM_EMBEDDING_MODEL` | `default` | Embedding 模型名称 |
 | `OPENMEM_EMBEDDING_API_KEY` | `sk-noop` | API 密钥 |
-| `OPENMEM_DEDUP_THRESHOLD` | `0.92` | 去重相似度阈值 |
-| `OPENMEM_DEDUP_STRATEGY` | `merge` | 去重策略 |
+| `OPENMEM_DEDUP_THRESHOLD` | `0.92` | 去重阈值 |
 | `OPENMEM_ENABLE_TIME_DECAY` | `false` | 启用时间衰减 |
+
+---
 
 ## 许可证
 
-MIT
+MIT © 2026 pjr0
+
+欢迎 fork 和自定义改造。如果你基于本项目做了有意思的修改，欢迎提 Pull Request 或联系作者交流。
