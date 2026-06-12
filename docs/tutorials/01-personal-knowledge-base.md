@@ -34,34 +34,27 @@
 **你**：搜索我的记忆，运动后代谢
 
 **AI**：搜到 3 条：
-1. **HIIT 训练后的 EPOC 效应** — 运动后持续燃脂数小时
-2. **蛋白质摄入** — 每公斤 1.6-2.2 克
-3. **深蹲姿势** — 膝盖位置取决于个体骨骼比例
+1. `mem_a1b2c3` — HIIT 训练后的 EPOC 效应，运动后持续燃脂数小时
+2. `mem_d4e5f6` — 蛋白质摄入，每公斤 1.6-2.2 克
+3. `mem_g7h8i9` — 深蹲姿势，膝盖位置取决于个体骨骼比例
 ```
 > open-mem search "运动后代谢" --top-k 3 --json
 ```
 
 ---
 
-**你**：更新记忆 mem_xxx，把深蹲那条改成——"深蹲时膝盖超过脚尖是安全的，取决于股骨和胫骨长度比例"
+**你**：更新记忆 mem_g7h8i9，改成——"深蹲时膝盖超过脚尖是安全的，取决于股骨和胫骨长度比例"
 
 **AI**：已更新。
 ```
-> open-mem update --id mem_xxx --content "深蹲时膝盖超过脚尖是安全的，取决于股骨和胫骨长度比例" --json
+> open-mem update --id mem_g7h8i9 --content "深蹲时膝盖超过脚尖是安全的，取决于股骨和胫骨长度比例" --json
 ```
 
-**你**：删除记忆 mem_yyy，蛋白质那条先不要了
+**你**：删除记忆 mem_d4e5f6，蛋白质那条先不要了
 
 **AI**：已删除。
 ```
-> open-mem delete --id mem_yyy --json
-```
-
-**你**：列出我最近的记忆
-
-**AI**：最近 20 条记忆：...
-```
-> open-mem list --recent 20 --json
+> open-mem delete --id mem_d4e5f6 --json
 ```
 
 ## AI 在背后做了什么
@@ -69,7 +62,7 @@
 | 你说 | AI 执行 |
 |------|---------|
 | "帮我记一下…" / "记住…" | `open-mem add "<内容>" --json` |
-| "搜索我的记忆…" | `open-mem search "<关键词>" --top-k 3 --json` |
-| "更新记忆 <id>…" | `open-mem update --id <id> --content "<新内容>" --json` |
-| "删除记忆 <id>" | `open-mem delete --id <id> --json` |
-| "列出我最近的记忆" | `open-mem list --recent 20 --json` |
+| "搜索我的记忆…" | `open-mem search "<关键词>" --top-k 3 --json`（结果带 ID） |
+| "列出我最近的记忆" | `open-mem list --recent 20 --json`（结果带 ID） |
+| "更新记忆 <搜索结果的ID>…" | `open-mem update --id <id> --content "<新内容>" --json` |
+| "删除记忆 <搜索结果的ID>" | `open-mem delete --id <id> --json` |
