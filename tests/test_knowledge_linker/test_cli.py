@@ -163,3 +163,11 @@ def test_custom_open_mem_path():
     assert result.exit_code == 0
     data = json.loads(result.stdout)
     assert len(data["matches"]) == 1
+
+
+def test_open_mem_search_error():
+    """When open-mem search fails with an error, CLI returns proper error."""
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.search", side_effect=RuntimeError("open-mem command failed")):
+        result = runner.invoke(cli.app, ["测试文本"])
+
+    assert result.exit_code != 0

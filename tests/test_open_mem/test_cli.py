@@ -175,3 +175,64 @@ class TestCliHelp:
         assert "stats" in result.output
         assert "inspect" in result.output
         assert "init" in result.output
+
+
+class TestCliReindex:
+    def test_reindex_empty(self, data_dir):
+        result = runner.invoke(app, ["reindex", "--data-dir", data_dir, "--json"])
+        assert result.exit_code == 0
+        data = json.loads(result.output)
+        assert data["status"] == "success"
+        assert data["reindexed_count"] == 0
+
+    def test_reindex_after_add(self, data_dir):
+        runner.invoke(app, ["add", "memory A", "--data-dir", data_dir, "--json"])
+        runner.invoke(app, ["add", "memory B", "--no-dedup", "--data-dir", data_dir, "--json"])
+        result = runner.invoke(app, ["reindex", "--data-dir", data_dir, "--json"])
+        assert result.exit_code == 0
+        data = json.loads(result.output)
+        assert data["reindexed_count"] == 2
+        assert data["dimension"] > 0
+
+
+class TestCliCompress:
+    def test_compress_no_memories(self, data_dir):
+        result = runner.invoke(app, ["compress", "--topic", "test", "--data-dir", data_dir, "--json"])
+        assert result.exit_code == 0
+
+    def test_compress_with_memories(self, data_dir):
+        runner.invoke(app, ["add", "kubernetes is great for orchestration", "--data-dir", data_dir, "--json"])
+        runner.invoke(app, ["add", "kubernetes helps with scaling", "--no-dedup", "--data-dir", data_dir, "--json"])
+        runner.invoke(app, ["add", "kubernetes manages containers", "--no-dedup", "--data-dir", data_dir, "--json"])
+        result = runner.invoke(app, ["compress", "--topic", "kubernetes", "--data-dir", data_dir, "--json"])
+        assert result.exit_code == 0
+        data = json.loads(result.output)
+        assert data["status"] == "success"
+
+    def test_compress_keep_originals(self, data_dir):
+        runner.invoke(app, ["add", "docker container management", "--data-dir", data_dir, "--json"])
+        runner.invoke(app, ["add", "docker image building", "--no-dedup", "--data-dir", data_dir, "--json"])
+        runner.invoke(app, ["add", "docker compose services", "--no-dedup", "--data-dir", data_dir, "--json"])
+        result = runner.invoke(app, [
+            "compress", "--topic", "docker",
+            "--keep-originals", "--data-dir", data_dir, "--json",
+        ])
+        assert result.exit_code == 0
+        data = json.loads(result.output)
+        assert data["status"] == "success"
+
+
+class TestCliInspect:
+    def test_inspect_not_found(self, data_dir):
+        result = runner.invoke(app, ["inspect", "--id", "mem_nonexistent", "--data-dir", data_dir, "--json"])
+        assert result.exit_code == 0
+        data = json.loads(result.output)
+        assert data["status"] == "not_found"
+
+    def test_inspect_existing(self, data_dir):
+        add_result = runner.invoke(app, ["add", "test memory", "--data-dir", data_dir, "--json"])
+        mid = json.loads(add_result.output)["memory_id"]
+        result = runner.invoke(app, ["inspect", "--id", mid, "--data-dir", data_dir, "--json"])
+        assert result.exit_code == 0
+        data = json.loads(result.output)
+        assert data["id"] == mid

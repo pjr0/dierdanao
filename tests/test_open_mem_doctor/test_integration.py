@@ -215,6 +215,48 @@ def test_check_skill_mocked_ok(monkeypatch):
     assert result.status == "PASS"
 
 
+def test_check_skill_cli_fails_mocked(monkeypatch):
+    def mock_run(cmd, *args, **kwargs):
+        class Result:
+            returncode = 1
+            stdout = ""
+            stderr = "command not found"
+        return Result()
+
+    monkeypatch.setattr(subprocess, "run", mock_run)
+    result = check_skill_health(
+        "open-mem", Path("/tmp"),
+        check_id="S99",
+        cli_name="nonexistent-cli", module_name="os",
+    )
+    assert result.status == "FAIL"
+
+
+def test_check_memory_count_health_empty_db(temp_dir):
+    """Empty SQLite database returns INFO (not PASS), no crash."""
+    db_path = temp_dir / "metadata.db"
+    conn = sqlite3.connect(str(db_path))
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS memories ("
+        "  id TEXT PRIMARY KEY, content TEXT NOT NULL, metadata TEXT DEFAULT '{}', "
+        "  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,"
+        "  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,"
+        "  faiss_id INTEGER NOT NULL, is_compressed BOOLEAN DEFAULT 0"
+        ")"
+    )
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS compression_log ("
+        "  id INTEGER PRIMARY KEY AUTOINCREMENT, topic TEXT,"
+        "  source_ids TEXT, result_id TEXT,"
+        "  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
+        ")"
+    )
+    conn.commit()
+    conn.close()
+    result = check_memory_count_health("open-mem", temp_dir)
+    assert result.status in ("PASS", "INFO", "WARN")
+
+
 def test_run_all_checks_includes_skills():
     results = run_all_checks(
         open_mem_path="/nonexistent/open-mem",

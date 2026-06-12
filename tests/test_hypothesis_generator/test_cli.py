@@ -118,3 +118,11 @@ def test_json_flag():
     assert result.exit_code == 0
     data = json.loads(result.stdout)
     assert "hypotheses" in data
+
+
+def test_open_mem_not_found():
+    """When open-mem binary is not available, exit with error."""
+    with patch("dierdanao.hypothesis_generator.cli.OpenMemClient", side_effect=FileNotFoundError("open-mem not found")):
+        result = runner.invoke(cli.app, ["--json"])
+
+    assert result.exit_code != 0
