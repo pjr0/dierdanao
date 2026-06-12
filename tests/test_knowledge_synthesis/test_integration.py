@@ -41,7 +41,7 @@ def test_fetch_memories_mocked_with_topic(monkeypatch):
         ]
 
     monkeypatch.setattr(
-        "open_mem_client.client.OpenMemClient.search",
+        "dierdanao.open_mem_client.client.OpenMemClient.search",
         mock_search,
     )
     memories = fetch_memories("open-mem", topic="微服务", search_k=30)
@@ -63,7 +63,7 @@ def test_fetch_memories_mocked_list(monkeypatch):
         ]
 
     monkeypatch.setattr(
-        "open_mem_client.client.OpenMemClient.list_memories",
+        "dierdanao.open_mem_client.client.OpenMemClient.list_memories",
         mock_list,
     )
     memories = fetch_memories("open-mem")
@@ -83,7 +83,7 @@ def test_end_to_end_with_topic(monkeypatch):
         ]
 
     monkeypatch.setattr(
-        "open_mem_client.client.OpenMemClient.search",
+        "dierdanao.open_mem_client.client.OpenMemClient.search",
         mock_search,
     )
     result = synthesize(topic="微服务", min_count=5)
@@ -102,7 +102,7 @@ def test_end_to_end_insufficient(monkeypatch):
         ]
 
     monkeypatch.setattr(
-        "open_mem_client.client.OpenMemClient.search",
+        "dierdanao.open_mem_client.client.OpenMemClient.search",
         mock_search,
     )
     result = synthesize(topic="容器安全", min_count=5)
@@ -121,7 +121,7 @@ def test_end_to_end_with_duplicates(monkeypatch):
         ]
 
     monkeypatch.setattr(
-        "open_mem_client.client.OpenMemClient.search",
+        "dierdanao.open_mem_client.client.OpenMemClient.search",
         mock_search,
     )
     result = synthesize(topic="微服务", min_count=3)
@@ -131,7 +131,7 @@ def test_end_to_end_with_duplicates(monkeypatch):
 
 def test_empty_library(monkeypatch):
     monkeypatch.setattr(
-        "open_mem_client.client.OpenMemClient.list_memories",
+        "dierdanao.open_mem_client.client.OpenMemClient.list_memories",
         lambda self, recent=10: [],
     )
     result = synthesize(min_count=5)
@@ -149,7 +149,7 @@ def test_markdown_output_from_cli(monkeypatch):
         ]
 
     monkeypatch.setattr(
-        "open_mem_client.client.OpenMemClient.search",
+        "dierdanao.open_mem_client.client.OpenMemClient.search",
         mock_search,
     )
     from typer.testing import CliRunner
@@ -179,7 +179,7 @@ def test_json_output_from_cli(monkeypatch):
         ]
 
     monkeypatch.setattr(
-        "open_mem_client.client.OpenMemClient.search",
+        "dierdanao.open_mem_client.client.OpenMemClient.search",
         mock_search,
     )
     from typer.testing import CliRunner
@@ -199,7 +199,7 @@ def test_json_output_from_cli(monkeypatch):
 
 def test_auto_select_topic_selects_largest_cluster(monkeypatch):
     monkeypatch.setattr(
-        "open_mem_client.client.OpenMemClient.list_memories",
+        "dierdanao.open_mem_client.client.OpenMemClient.list_memories",
         lambda self, recent=10: [
             _mr(id="mem_001", content="微服务架构独立数据库", created_at="2026-05-15T12:00:00Z"),
             _mr(id="mem_002", content="微服务 Saga 分布式事务", created_at="2026-05-14T09:00:00Z"),

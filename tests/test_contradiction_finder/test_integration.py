@@ -18,7 +18,7 @@ def test_fetch_memories_mocked(monkeypatch):
             return fake_memories
 
     monkeypatch.setattr(
-        "open_mem_client.OpenMemClient", lambda open_mem_path=None: FakeClient()
+        "dierdanao.open_mem_client.OpenMemClient", lambda open_mem_path=None: FakeClient()
     )
     memories = fetch_memories("open-mem")
     assert len(memories) == 2
@@ -40,7 +40,7 @@ def test_fetch_memories_failed(monkeypatch):
             raise OpenMemError("open-mem command failed: something went wrong")
 
     monkeypatch.setattr(
-        "open_mem_client.OpenMemClient", lambda open_mem_path=None: FakeClient()
+        "dierdanao.open_mem_client.OpenMemClient", lambda open_mem_path=None: FakeClient()
     )
     with pytest.raises(RuntimeError, match="open-mem command failed"):
         fetch_memories("open-mem")
@@ -60,7 +60,7 @@ def test_end_to_end_with_mocked_memories(monkeypatch):
             return fake_memories
 
     monkeypatch.setattr(
-        "open_mem_client.OpenMemClient", lambda open_mem_path=None: FakeClient()
+        "dierdanao.open_mem_client.OpenMemClient", lambda open_mem_path=None: FakeClient()
     )
     memories = fetch_memories("open-mem")
     dict_data = load_dictionary()

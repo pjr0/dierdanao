@@ -49,11 +49,16 @@ def check_skill_health(
     from importlib.metadata import version, PackageNotFoundError
     skill_label = cli_name.replace("-", " ").title()
 
-    cli_result = subprocess.run(
-        [cli_name, "--help"],
-        capture_output=True, text=True, timeout=10,
-    )
-    if cli_result.returncode != 0:
+    try:
+        cli_result = subprocess.run(
+            [cli_name, "--help"],
+            capture_output=True, text=True, timeout=10,
+        )
+        cli_ok = cli_result.returncode == 0
+    except FileNotFoundError:
+        cli_ok = False
+
+    if not cli_ok:
         return CheckResult(
             id=check_id, name=f"Skill: {skill_label}",
             status="FAIL",
@@ -61,11 +66,16 @@ def check_skill_health(
             fix="Reinstall: pip install -e .",
         )
 
-    import_result = subprocess.run(
-        [sys.executable, "-c", f"from dierdanao import {module_name}"],
-        capture_output=True, text=True, timeout=10,
-    )
-    if import_result.returncode != 0:
+    try:
+        import_result = subprocess.run(
+            [sys.executable, "-c", f"from dierdanao import {module_name}"],
+            capture_output=True, text=True, timeout=10,
+        )
+        import_ok = import_result.returncode == 0
+    except FileNotFoundError:
+        import_ok = False
+
+    if not import_ok:
         return CheckResult(
             id=check_id, name=f"Skill: {skill_label}",
             status="FAIL",

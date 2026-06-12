@@ -100,7 +100,7 @@ def test_extract_keywords_returns_terms():
 
 def test_synthesize_with_topic_insufficient(monkeypatch):
     monkeypatch.setattr(
-        "open_mem_client.client.OpenMemClient.search",
+        "dierdanao.open_mem_client.client.OpenMemClient.search",
         lambda self, query, top_k=30: [],
     )
     result = synthesize(topic="nonexistent", min_count=5, search_k=30)
@@ -109,7 +109,7 @@ def test_synthesize_with_topic_insufficient(monkeypatch):
 
 def test_synthesize_without_topic_insufficient(monkeypatch):
     monkeypatch.setattr(
-        "open_mem_client.client.OpenMemClient.list_memories",
+        "dierdanao.open_mem_client.client.OpenMemClient.list_memories",
         lambda self, recent=10: [],
     )
     result = synthesize(min_count=999)
@@ -130,7 +130,7 @@ def test_fetch_memories_failed(monkeypatch):
         raise OpenMemError("open-mem command failed")
 
     monkeypatch.setattr(
-        "open_mem_client.client.OpenMemClient.list_memories",
+        "dierdanao.open_mem_client.client.OpenMemClient.list_memories",
         mock_list,
     )
     with pytest.raises(RuntimeError, match="open-mem command failed"):
@@ -142,7 +142,7 @@ def test_synthesize_with_topic_error(monkeypatch):
         raise OpenMemError("something went wrong")
 
     monkeypatch.setattr(
-        "open_mem_client.client.OpenMemClient.search",
+        "dierdanao.open_mem_client.client.OpenMemClient.search",
         mock_search,
     )
     result = synthesize(topic="test", open_mem_path="open-mem")
@@ -160,7 +160,7 @@ def test_candidate_sorting(monkeypatch):
         ]
 
     monkeypatch.setattr(
-        "open_mem_client.client.OpenMemClient.search",
+        "dierdanao.open_mem_client.client.OpenMemClient.search",
         mock_search,
     )
     result = synthesize(topic="test", min_count=1)
@@ -177,7 +177,7 @@ def test_duplicate_in_result(monkeypatch):
         ]
 
     monkeypatch.setattr(
-        "open_mem_client.client.OpenMemClient.search",
+        "dierdanao.open_mem_client.client.OpenMemClient.search",
         mock_search,
     )
     result = synthesize(topic="微服务", min_count=1)
@@ -193,7 +193,7 @@ def test_time_span_in_result(monkeypatch):
         ]
 
     monkeypatch.setattr(
-        "open_mem_client.client.OpenMemClient.search",
+        "dierdanao.open_mem_client.client.OpenMemClient.search",
         mock_search,
     )
     result = synthesize(topic="test", min_count=1)

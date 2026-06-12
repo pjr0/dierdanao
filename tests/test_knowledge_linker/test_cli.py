@@ -31,7 +31,7 @@ MOCK_MATCHES = [
 
 
 def test_normal_query_json():
-    with patch("open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
         result = runner.invoke(cli.app, ["测试文本"])
 
     assert result.exit_code == 0
@@ -49,7 +49,7 @@ def test_normal_query_json():
 
 
 def test_threshold_filter():
-    with patch("open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
         result = runner.invoke(cli.app, ["测试文本", "--threshold", "0.8"])
 
     assert result.exit_code == 0
@@ -60,7 +60,7 @@ def test_threshold_filter():
 
 
 def test_high_threshold_no_results():
-    with patch("open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
         result = runner.invoke(cli.app, ["测试文本", "--threshold", "0.95"])
 
     assert result.exit_code == 0
@@ -69,7 +69,7 @@ def test_high_threshold_no_results():
 
 
 def test_output_markdown():
-    with patch("open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
         result = runner.invoke(cli.app, ["测试文本", "--output", "markdown"])
 
     assert result.exit_code == 0
@@ -84,7 +84,7 @@ def test_output_markdown():
 
 
 def test_markdown_with_metadata():
-    with patch("open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES[:1]):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES[:1]):
         result = runner.invoke(cli.app, ["测试文本", "--output", "markdown", "--include-metadata"])
 
     assert result.exit_code == 0
@@ -93,7 +93,7 @@ def test_markdown_with_metadata():
 
 
 def test_json_with_metadata():
-    with patch("open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES[:1]):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES[:1]):
         result = runner.invoke(cli.app, ["测试文本", "--include-metadata"])
 
     assert result.exit_code == 0
@@ -104,7 +104,7 @@ def test_json_with_metadata():
 
 def test_strength_field_in_json():
     """Verify strength field is present and correct in JSON output."""
-    with patch("open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
         result = runner.invoke(cli.app, ["测试文本"])
 
     assert result.exit_code == 0
@@ -116,7 +116,7 @@ def test_strength_field_in_json():
 
 def test_fuzzy_threshold_custom():
     """Test custom --fuzzy-threshold produces correct strength labels."""
-    with patch("open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
         # fuzzy_threshold=0.70 means both 0.87 and 0.73 are "strong"
         result = runner.invoke(cli.app, ["测试文本", "--fuzzy-threshold", "0.70"])
 
@@ -127,7 +127,7 @@ def test_fuzzy_threshold_custom():
     assert data["matches"][1]["strength"] == "strong"
 
     # fuzzy_threshold=0.90 means both are "weak"
-    with patch("open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
         result = runner.invoke(cli.app, ["测试文本", "--fuzzy-threshold", "0.90"])
 
     assert result.exit_code == 0
@@ -138,7 +138,7 @@ def test_fuzzy_threshold_custom():
 
 
 def test_empty_results():
-    with patch("open_mem_client.client.OpenMemClient.search", return_value=[]):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=[]):
         result = runner.invoke(cli.app, ["测试文本"])
 
     assert result.exit_code == 0
@@ -148,7 +148,7 @@ def test_empty_results():
 
 def test_search_error():
     """Test that OpenMemClient errors are handled gracefully."""
-    with patch("open_mem_client.client.OpenMemClient.search", side_effect=RuntimeError("connection refused")):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.search", side_effect=RuntimeError("connection refused")):
         result = runner.invoke(cli.app, ["测试文本"])
 
     assert result.exit_code == 1
@@ -157,7 +157,7 @@ def test_search_error():
 
 def test_custom_open_mem_path():
     """Test that --open-mem-path is still accepted (backward compatible)."""
-    with patch("open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES[:1]):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES[:1]):
         result = runner.invoke(cli.app, ["测试文本", "--open-mem-path", "/custom/path"])
 
     assert result.exit_code == 0

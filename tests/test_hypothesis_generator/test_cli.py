@@ -22,7 +22,7 @@ def sample_memories():
 
 
 def test_normal_scan_json():
-    with patch("hypothesis_generator.cli.OpenMemClient") as MockClient:
+    with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
         mock_instance = MockClient.return_value
         mock_instance.list_all.return_value = sample_memories()
         result = runner.invoke(cli.app, [])
@@ -37,7 +37,7 @@ def test_normal_scan_json():
 
 
 def test_output_markdown():
-    with patch("hypothesis_generator.cli.OpenMemClient") as MockClient:
+    with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
         mock_instance = MockClient.return_value
         mock_instance.list_all.return_value = sample_memories()
         result = runner.invoke(cli.app, ["--output", "markdown"])
@@ -50,7 +50,7 @@ def test_output_markdown():
 
 
 def test_topic_option():
-    with patch("hypothesis_generator.cli.OpenMemClient") as MockClient:
+    with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
         mock_instance = MockClient.return_value
         mock_instance.search.return_value = sample_memories()
         runner.invoke(cli.app, ["--topic", "微服务"])
@@ -59,7 +59,7 @@ def test_topic_option():
 
 
 def test_rules_filter():
-    with patch("hypothesis_generator.cli.OpenMemClient") as MockClient:
+    with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
         mock_instance = MockClient.return_value
         mock_instance.list_all.return_value = sample_memories()
         result = runner.invoke(cli.app, ["--rules", "类比迁移,因果倒置"])
@@ -71,7 +71,7 @@ def test_rules_filter():
 
 
 def test_max_hypotheses():
-    with patch("hypothesis_generator.cli.OpenMemClient") as MockClient:
+    with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
         mock_instance = MockClient.return_value
         mock_instance.list_all.return_value = sample_memories()
         result = runner.invoke(cli.app, ["--max-hypotheses", "2"])
@@ -82,7 +82,7 @@ def test_max_hypotheses():
 
 
 def test_empty_memory_list():
-    with patch("hypothesis_generator.cli.OpenMemClient") as MockClient:
+    with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
         mock_instance = MockClient.return_value
         mock_instance.list_all.return_value = []
         result = runner.invoke(cli.app, [])
@@ -92,7 +92,7 @@ def test_empty_memory_list():
 
 
 def test_each_hypothesis_has_required_fields():
-    with patch("hypothesis_generator.cli.OpenMemClient") as MockClient:
+    with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
         mock_instance = MockClient.return_value
         mock_instance.list_all.return_value = sample_memories()
         result = runner.invoke(cli.app, [])
@@ -110,7 +110,7 @@ def test_each_hypothesis_has_required_fields():
 
 
 def test_json_flag():
-    with patch("hypothesis_generator.cli.OpenMemClient") as MockClient:
+    with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
         mock_instance = MockClient.return_value
         mock_instance.list_all.return_value = sample_memories()
         result = runner.invoke(cli.app, ["--json"])

@@ -21,7 +21,7 @@ SAMPLE_MEMORY_DICTS = [
 
 
 def test_end_to_end_with_mocked_open_mem():
-    with patch("hypothesis_generator.cli.OpenMemClient") as MockClient:
+    with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
         mock_instance = MockClient.return_value
         mock_instance.list_all.return_value = [Memory(**d) for d in SAMPLE_MEMORY_DICTS]
         result = runner.invoke(cli.app, ["--max-hypotheses", "20"])
@@ -42,7 +42,7 @@ def test_end_to_end_with_mocked_open_mem():
 
 
 def test_list_all_called():
-    with patch("hypothesis_generator.cli.OpenMemClient") as MockClient:
+    with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
         mock_instance = MockClient.return_value
         mock_instance.list_all.return_value = [Memory(**d) for d in SAMPLE_MEMORY_DICTS]
         runner.invoke(cli.app, [])
@@ -51,7 +51,7 @@ def test_list_all_called():
 
 
 def test_search_called_with_topic():
-    with patch("hypothesis_generator.cli.OpenMemClient") as MockClient:
+    with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
         mock_instance = MockClient.return_value
         mock_instance.search.return_value = [Memory(**d) for d in SAMPLE_MEMORY_DICTS]
         runner.invoke(cli.app, ["--topic", "微服务"])
@@ -60,7 +60,7 @@ def test_search_called_with_topic():
 
 
 def test_custom_open_mem_path():
-    with patch("hypothesis_generator.cli.OpenMemClient") as MockClient:
+    with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
         mock_instance = MockClient.return_value
         mock_instance.list_all.return_value = []
         runner.invoke(cli.app, ["--open-mem-path", "/custom/path"])
@@ -75,7 +75,7 @@ def test_markdown_output_contains_hypotheses():
         {"id": "m3", "content": "容器化比例逐年升高 趋势明显", "metadata": {}, "created_at": "", "updated_at": "", "is_compressed": False},
         {"id": "m4", "content": "Kubernetes 自动扩缩容 服务网格", "metadata": {}, "created_at": "", "updated_at": "", "is_compressed": False},
     ]
-    with patch("hypothesis_generator.cli.OpenMemClient") as MockClient:
+    with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
         mock_instance = MockClient.return_value
         mock_instance.list_all.return_value = [Memory(**d) for d in mems]
         result = runner.invoke(cli.app, ["--output", "markdown"])
@@ -93,7 +93,7 @@ def test_novelty_threshold_filters():
         {"id": "m4", "content": "单体应用 共享数据库", "metadata": {}, "created_at": "", "updated_at": "", "is_compressed": False},
         {"id": "m5", "content": "微服务通信 gRPC 消息队列", "metadata": {}, "created_at": "", "updated_at": "", "is_compressed": False},
     ]
-    with patch("hypothesis_generator.cli.OpenMemClient") as MockClient:
+    with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
         mock_instance = MockClient.return_value
         mock_instance.list_all.return_value = [Memory(**d) for d in mems]
         result = runner.invoke(cli.app, ["--novelty-threshold", "0.01"])

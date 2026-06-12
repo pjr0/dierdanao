@@ -18,7 +18,7 @@ SAMPLE_MEMORIES = [
 
 
 def test_normal_scan_json():
-    with patch("open_mem_client.client.OpenMemClient.list_all", return_value=SAMPLE_MEMORIES):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.list_all", return_value=SAMPLE_MEMORIES):
         result = runner.invoke(cli.app, [])
 
     assert result.exit_code == 0
@@ -32,7 +32,7 @@ def test_normal_scan_json():
 
 
 def test_output_markdown():
-    with patch("open_mem_client.client.OpenMemClient.list_all", return_value=SAMPLE_MEMORIES):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.list_all", return_value=SAMPLE_MEMORIES):
         result = runner.invoke(cli.app, ["--output", "markdown"])
 
     assert result.exit_code == 0
@@ -44,7 +44,7 @@ def test_output_markdown():
 
 
 def test_empty_memory_list():
-    with patch("open_mem_client.client.OpenMemClient.list_all", return_value=[]):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.list_all", return_value=[]):
         result = runner.invoke(cli.app, [])
 
     assert result.exit_code == 1
@@ -52,7 +52,7 @@ def test_empty_memory_list():
 
 
 def test_custom_clusters_param():
-    with patch("open_mem_client.client.OpenMemClient.list_all", return_value=SAMPLE_MEMORIES):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.list_all", return_value=SAMPLE_MEMORIES):
         result = runner.invoke(cli.app, ["--clusters", "3"])
 
     assert result.exit_code == 0
@@ -61,7 +61,7 @@ def test_custom_clusters_param():
 
 
 def test_cluster_summary_items():
-    with patch("open_mem_client.client.OpenMemClient.list_all", return_value=SAMPLE_MEMORIES):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.list_all", return_value=SAMPLE_MEMORIES):
         result = runner.invoke(cli.app, ["--clusters", "2"])
 
     assert result.exit_code == 0
@@ -75,7 +75,7 @@ def test_cluster_summary_items():
 
 
 def test_gaps_no_llm_analysis():
-    with patch("open_mem_client.client.OpenMemClient.list_all", return_value=SAMPLE_MEMORIES):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.list_all", return_value=SAMPLE_MEMORIES):
         result = runner.invoke(cli.app, ["--clusters", "2", "--min-cluster-size", "5"])
 
     assert result.exit_code == 0

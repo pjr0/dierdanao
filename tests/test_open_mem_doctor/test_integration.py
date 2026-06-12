@@ -177,72 +177,42 @@ def test_run_all_checks_filtered():
 
 
 def test_check_skill_real_installed():
-    for check_id, pkg, cli, mod in SKILLS:
+    for check_id, cli, mod in SKILLS:
         result = check_skill_health(
             "open-mem", Path("/tmp"),
-            check_id=check_id, pkg_name=pkg,
+            check_id=check_id,
             cli_name=cli, module_name=mod,
         )
         assert result.status == "PASS", (
-            f"{pkg} should be installed: {result.message}"
+            f"{cli} should be installed: {result.message}"
         )
 
 
 def test_check_skill_not_installed():
     result = check_skill_health(
         "open-mem", Path("/tmp"),
-        check_id="S99", pkg_name="this-package-does-not-exist-xyz",
+        check_id="S99",
         cli_name="nonexistent-cli", module_name="nonexistent_module",
     )
     assert result.status == "FAIL"
-    assert "not found" in result.message or "not installed" in result.message
+    assert "not available" in result.message or "cannot be imported" in result.message
 
 
-def test_check_skill_with_mocked_mismatch(monkeypatch, tmp_path):
-    fake_editable_dir = tmp_path / "fake-skill"
-    fake_editable_dir.mkdir(parents=True, exist_ok=True)
-    fake_pyproject = fake_editable_dir / "pyproject.toml"
-    fake_pyproject.write_text('[project]\nversion = "2.0.0"\n')
-
-    fake_pip_output = (
-        "Name: fake-skill\n"
-        f"Version: 1.0.0\n"
-        f"Editable project location: {fake_editable_dir}\n"
-        f"Location: {tmp_path}\n"
-        "Requires: typer\n"
-    )
-
+def test_check_skill_mocked_ok(monkeypatch):
     def mock_run(cmd, *args, **kwargs):
-        if "pip" in cmd and "show" in cmd:
-            class PipResult:
-                returncode = 0
-                stdout = fake_pip_output
-                stderr = ""
-            return PipResult()
-        if "--help" in cmd:
-            class HelpResult:
-                returncode = 0
-                stdout = "fake-skill --help output"
-                stderr = ""
-            return HelpResult()
-        if "-c" in cmd and "import" in cmd:
-            class ImportResult:
-                returncode = 0
-                stdout = ""
-                stderr = ""
-            return ImportResult()
-        return subprocess.CompletedProcess(cmd, 0)
+        class Result:
+            returncode = 0
+            stdout = "fake output"
+            stderr = ""
+        return Result()
 
     monkeypatch.setattr(subprocess, "run", mock_run)
-
     result = check_skill_health(
         "open-mem", Path("/tmp"),
-        check_id="S99", pkg_name="fake-skill",
-        cli_name="fake-skill", module_name="fake_skill",
+        check_id="S99",
+        cli_name="echo", module_name="os",
     )
-    assert result.status in ("WARN", "FAIL"), (
-        f"Version mismatch should warn: {result.message}"
-    )
+    assert result.status == "PASS"
 
 
 def test_run_all_checks_includes_skills():
@@ -277,6 +247,8 @@ def faiss_index_file(temp_dir):
 
 @pytest.fixture
 def sqlite_db(temp_dir):
+    from datetime import datetime, timezone
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     db_path = temp_dir / "metadata.db"
     conn = sqlite3.connect(str(db_path))
     conn.execute(
@@ -297,8 +269,8 @@ def sqlite_db(temp_dir):
     for i in range(1, 6):
         conn.execute(
             "INSERT INTO memories (id, content, faiss_id, created_at, updated_at) "
-            "VALUES (?, ?, ?, '2026-05-16T10:00:00Z', '2026-05-16T10:00:00Z')",
-            (f'm{i}', f'memory {i}', i),
+            "VALUES (?, ?, ?, ?, ?)",
+            (f'm{i}', f'memory {i}', i, now, now),
         )
     conn.commit()
     conn.close()

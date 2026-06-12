@@ -20,7 +20,7 @@ def test_end_to_end_with_mocked_open_mem():
         Memory(id="mem_7", content="容器安全 镜像扫描 漏洞检测"),
         Memory(id="mem_8", content="WebAssembly 浏览器性能 边缘计算"),
     ]
-    with patch("open_mem_client.client.OpenMemClient.list_all", return_value=memories):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.list_all", return_value=memories):
         result = runner.invoke(cli.app, ["--clusters", "3", "--min-cluster-size", "3"])
 
     assert result.exit_code == 0
@@ -34,7 +34,7 @@ def test_end_to_end_with_mocked_open_mem():
 
 def test_custom_open_mem_path():
     with patch.object(OpenMemClient, "list_all", return_value=[]) as mock_list_all:
-        with patch("gap_detector.cli.OpenMemClient", wraps=OpenMemClient) as mock_client:
+        with patch("dierdanao.gap_detector.cli.OpenMemClient", wraps=OpenMemClient) as mock_client:
             runner.invoke(cli.app, ["--open-mem-path", "/custom/path/open-mem"])
 
     mock_client.assert_called_once_with("/custom/path/open-mem")

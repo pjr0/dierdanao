@@ -14,7 +14,7 @@ MOCK_RESULTS = [
 
 
 def test_routes_matches_or_results_field():
-    with patch("open_mem_client.client.OpenMemClient.search", return_value=[{"id": "mem_x", "content": "test", "score": 0.9, "metadata": {}}]):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=[{"id": "mem_x", "content": "test", "score": 0.9, "metadata": {}}]):
         result = runner.invoke(cli.app, ["测试"])
 
     assert result.exit_code == 0
@@ -24,7 +24,7 @@ def test_routes_matches_or_results_field():
 
 
 def test_no_relation_or_reason_fields():
-    with patch("open_mem_client.client.OpenMemClient.search", return_value=[{"id": "mem_x", "content": "test content", "score": 0.9, "metadata": {}}]):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=[{"id": "mem_x", "content": "test content", "score": 0.9, "metadata": {}}]):
         result = runner.invoke(cli.app, ["测试", "--include-metadata"])
 
     data = json.loads(result.stdout)
@@ -38,7 +38,7 @@ def test_no_relation_or_reason_fields():
 
 
 def test_open_mem_client_call():
-    with patch("open_mem_client.client.OpenMemClient.search", return_value=[]) as mock_search:
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=[]) as mock_search:
         runner.invoke(cli.app, ["测试文本", "--top-k", "5", "--open-mem-path", "open-mem"])
 
     mock_search.assert_called_once()
@@ -48,7 +48,7 @@ def test_open_mem_client_call():
 
 
 def test_output_markdown_no_analysis():
-    with patch("open_mem_client.client.OpenMemClient.search", return_value=[{"id": "mem_x", "content": "test", "score": 0.9, "metadata": {}}]):
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=[{"id": "mem_x", "content": "test", "score": 0.9, "metadata": {}}]):
         result = runner.invoke(cli.app, ["测试", "--output", "markdown"])
 
     assert result.exit_code == 0
