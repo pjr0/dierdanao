@@ -41,11 +41,14 @@ def fetch_memories(
     open_mem_path: str = "open-mem",
     topic: Optional[str] = None,
     search_k: int = 30,
+    relevance_threshold: float = 0.0,
 ) -> list[Memory]:
     try:
         client = OpenMemClient(open_mem_path=open_mem_path)
         if topic:
             results = client.search(query=topic, top_k=search_k)
+            if relevance_threshold > 0:
+                results = [r for r in results if r.score >= relevance_threshold]
         else:
             results = client.list_memories(recent=99999)
     except OpenMemNotFound:
@@ -172,12 +175,16 @@ def synthesize(
     topic: Optional[str] = None,
     min_count: int = 5,
     search_k: int = 30,
+    relevance_threshold: float = 0.0,
 ) -> SynthesisResult:
     scan_time = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     try:
         if topic:
-            memories = fetch_memories(open_mem_path, topic=topic, search_k=search_k)
+            memories = fetch_memories(
+                open_mem_path, topic=topic, search_k=search_k,
+                relevance_threshold=relevance_threshold,
+            )
             resolved_topic = topic
         else:
             resolved_topic, memories = auto_select_topic(open_mem_path, min_count)

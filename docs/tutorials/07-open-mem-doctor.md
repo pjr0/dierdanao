@@ -17,13 +17,21 @@ open-mem-doctor --output json
 
 ```json
 {
-  "overall_status": "healthy",
+  "overall_status": "HEALTHY",
+  "summary": {
+    "total": 14,
+    "passed": 14,
+    "warned": 0,
+    "failed": 0
+  },
   "checks": [
-    {"id": "S01", "name": "CLI 可用性", "status": "pass"},
-    {"id": "S02", "name": "模块导入", "status": "pass"},
-    {"id": "H01", "name": "Embedding 服务连通", "status": "pass"},
-    {"id": "H02", "name": "FAISS 索引完整性", "status": "pass"},
-    {"id": "H03", "name": "SQLite 数据库可读写", "status": "pass"}
+    {"id": "C01", "name": "open-mem CLI availability", "status": "PASS"},
+    {"id": "C02", "name": "Data directory readability", "status": "PASS"},
+    {"id": "C03", "name": "FAISS index integrity", "status": "PASS"},
+    {"id": "C04", "name": "SQLite database integrity", "status": "PASS"},
+    {"id": "C08", "name": "Embedding service connectivity", "status": "PASS"},
+    {"id": "S01", "name": "Skill: Contradiction Finder", "status": "PASS"},
+    {"id": "S02", "name": "Skill: Gap Detector", "status": "PASS"}
   ]
 }
 ```
@@ -31,24 +39,26 @@ open-mem-doctor --output json
 ### 只运行特定检查
 
 ```bash
-# 只检查健康相关的检查项
-open-mem-doctor --checks health --output markdown
+# 只运行指定 ID 的检查
+open-mem-doctor --checks C01,C02,C08 --output markdown
 
-# 只检查结构相关的检查项
-open-mem-doctor --checks structure --output json
+# 只检查技能
+open-mem-doctor --checks S01,S02,S03,S04,S05 --output json
 ```
 
 ### 检查项说明
 
 | 类别 | 编号 | 检查内容 |
 |------|------|----------|
-| 结构 (structure) | S01-S05 | CLI 可用、模块导入、版本一致性、包完整性 |
-| 健康 (health) | H01-H09 | Embedding 连通、FAISS 索引、SQLite、数据目录权限、数据完整性 |
+| 核心 (core) | C01-C02 | CLI 可用性、数据目录可读性 |
+| 引擎 (engine) | C03-C05 | FAISS 索引完整性、SQLite 完整性、FAISS-SQLite 一致性 |
+| 健康 (health) | C06-C09 | 记忆数量、磁盘空间、Embedding 连通、最近操作 |
+| 技能 (skills) | S01-S05 | contradiction-finder、gap-detector、hypothesis-generator、knowledge-linker、knowledge-synthesis |
 
 ## AI Agent 对话示例
 
 ```
 用户："安装完了，帮我验证一下有没有问题"
 AI → open-mem-doctor --output json
-→ "14 项检查全部通过，overall_status: healthy。系统运行正常。"
+→ "14 项检查全部通过，overall_status: HEALTHY。系统运行正常。"
 ```

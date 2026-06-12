@@ -205,6 +205,7 @@ knowledge-synthesis [OPTIONS]
 - **SYNTH-005**: 空库处理 — 无记忆时输出清晰提示
 - **SYNTH-006**: Markdown 输出 — 含表格和合成建议
 - **SYNTH-007**: open-mem 不可用 — 错误提示并退出码 1
+- **SYNTH-008**: 相关度过滤 — `--relevance-threshold` 参数过滤 open-mem 搜索结果中评分低于阈值的无关记忆
 
 ---
 
@@ -241,6 +242,7 @@ knowledge-synthesis [OPTIONS]
 | SYNTH-005 | `test_empty_library`, `test_compute_similarities_empty`, `test_detect_duplicates_empty` |
 | SYNTH-006 | `test_markdown_output_from_cli`, `test_output_markdown_ready`, `test_output_markdown_insufficient`, `test_output_markdown_with_duplicates` |
 | SYNTH-007 | `test_cli_open_mem_not_found`, `test_fetch_memories_not_found`, `test_synthesize_with_topic_error` |
+| SYNTH-008 | `test_fetch_memories_relevance_filter`, `test_cli_relevance_threshold` |
 
 ---
 

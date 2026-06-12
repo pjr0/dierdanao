@@ -8,6 +8,7 @@ from dierdanao.contradiction_finder.contradiction import (
     detect_metadata_conflict,
     detect_negation,
     detect_opposition_keywords,
+    extract_keywords,
     scan,
 )
 from dierdanao.contradiction_finder.dictionary import load_dictionary
@@ -161,3 +162,45 @@ def test_scan_similarity_threshold_filters():
     mem_b = Memory(id="b", content="也是完全不同的话题内容 foo bar")
     result = scan([mem_a, mem_b], similarity_threshold=0.99)
     assert result == []
+
+
+# CONTR-009
+def test_extract_keywords_chinese():
+    """Chinese text should produce character ngrams, not single whole-sentence tokens."""
+    keywords = extract_keywords("组织扁平化是应该推行的管理实践")
+    assert len(keywords) > 1, "Chinese text must produce multiple ngram tokens"
+    # "应该" is a 2-char bigram that should be in the keywords
+    assert "应该" in keywords, f"'应该' should be in keywords, got: {keywords}"
+    # "不应该" is NOT in this text
+    assert "不应该" not in keywords
+
+
+# CONTR-009
+def test_scan_chinese_memories():
+    """Chinese memories with opposing concepts should be detected."""
+    mem_a = Memory(
+        id="a",
+        content="组织扁平化是应该推行的管理实践",
+    )
+    mem_b = Memory(
+        id="b",
+        content="组织扁平化不应该大规模推行，缺乏中层会导致混乱",
+    )
+    result = scan([mem_a, mem_b])
+    # With ngram extraction and the "应该"/"不应该" pair in dictionary,
+    # these should be detected as a contradiction
+    assert len(result) >= 1
+    assert any(
+        e.type == "对立关键词" for c in result for e in c.evidence
+    )
+
+
+# CONTR-010
+def test_extended_dictionary_has_general_concepts():
+    """Default dictionary must include non-IT opposing concepts."""
+    from dierdanao.contradiction_finder.dictionary import DEFAULT_DICTIONARY
+    pairs = DEFAULT_DICTIONARY["对立概念"]
+    # General concepts should exist
+    assert ["个体", "群体"] in pairs
+    assert ["服从", "反抗"] in pairs
+    assert ["正确", "错误"] in pairs

@@ -198,6 +198,8 @@ contradiction-finder [OPTIONS]
 - **CONTR-006**: 无矛盾时 — 返回空矛盾列表
 - **CONTR-007**: Markdown 输出 — 生成包含表格和提示的报告
 - **CONTR-008**: open-mem 不可用 — 错误提示并退出码 1
+- **CONTR-009**: 中文文本支持 — 中文记忆的关键词提取使用字 ngram 而非整句 token，确保对立关键词检测对中文有效
+- **CONTR-010**: 非 IT 领域词典 — 内建词典包含通用和社会科学对立概念，不仅限于 IT 领域
 
 ---
 
@@ -213,6 +215,8 @@ contradiction-finder [OPTIONS]
 | CONTR-006 | `test_scan_no_contradiction` |
 | CONTR-007 | `test_output_markdown_with_contradictions`, `test_markdown_output_contains_table` |
 | CONTR-008 | `test_cli_open_mem_not_found`, `test_fetch_memories_not_found` |
+| CONTR-009 | `test_extract_keywords_chinese`, `test_scan_chinese_memories` |
+| CONTR-010 | `test_extended_dictionary_has_general_concepts` |
 
 ---
 

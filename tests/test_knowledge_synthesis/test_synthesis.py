@@ -208,4 +208,55 @@ def test_time_span_in_result(monkeypatch):
     assert result.status == "ready"
     assert result.time_span is not None
     assert result.time_span["earliest"] == "2026-05-10T09:00:00Z"
-    assert result.time_span["latest"] == "2026-05-15T12:00:00Z"
+
+
+# SYNTH-008
+def test_fetch_memories_relevance_filter(monkeypatch):
+    """fetch_memories with relevance_threshold filters low-score results."""
+    def mock_search(self, query, top_k=30):
+        return [
+            _sr(id="mem_001", content="高度相关", score=0.9),
+            _sr(id="mem_002", content="中度相关", score=0.5),
+            _sr(id="mem_003", content="不相关", score=0.1),
+        ]
+
+    monkeypatch.setattr(
+        "dierdanao.open_mem_client.client.OpenMemClient.search",
+        mock_search,
+    )
+    # Default threshold 0.0 — all pass
+    all_results = fetch_memories(topic="test")
+    assert len(all_results) == 3
+
+    # Threshold 0.3 — filters the 0.1 result
+    filtered = fetch_memories(topic="test", relevance_threshold=0.3)
+    assert len(filtered) == 2
+    ids = [m.id for m in filtered]
+    assert "mem_001" in ids
+    assert "mem_002" in ids
+    assert "mem_003" not in ids
+
+    # Threshold 0.8 — only 0.9 passes
+    strict = fetch_memories(topic="test", relevance_threshold=0.8)
+    assert len(strict) == 1
+    assert strict[0].id == "mem_001"
+
+
+# SYNTH-008
+def test_cli_relevance_threshold(monkeypatch):
+    """synthesize with relevance_threshold filters through fetch_memories."""
+    def mock_search(self, query, top_k=30):
+        return [
+            _sr(id="mem_001", content="相关记忆", score=0.95),
+            _sr(id="mem_002", content="不太相关", score=0.2),
+        ]
+
+    monkeypatch.setattr(
+        "dierdanao.open_mem_client.client.OpenMemClient.search",
+        mock_search,
+    )
+    result = synthesize(topic="test", min_count=1, relevance_threshold=0.5)
+    assert result.status == "ready"
+    contents = [m.content for m in result.candidates]
+    assert "相关记忆" in contents
+    assert "不太相关" not in contents

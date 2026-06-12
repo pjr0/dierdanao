@@ -45,6 +45,12 @@ def compute_similarities(
 
 def extract_keywords(text: str) -> list[str]:
     import re
+    # Detect CJK characters — use character ngrams for proper tokenization
+    if re.search(r'[一-鿿㐀-䶿]', text):
+        tokens = []
+        for n in (2, 3, 4):
+            tokens.extend(text[i:i+n] for i in range(len(text) - n + 1))
+        return list(set(tokens))
     tokens = re.findall(r"[\w]+", text)
     return [t for t in tokens if len(t) > 1]
 
@@ -115,7 +121,7 @@ def detect_metadata_conflict(mem_a: Memory, mem_b: Memory) -> Optional[Evidence]
 
 def scan(
     memories: list[Memory],
-    similarity_threshold: float = 0.75,
+    similarity_threshold: float = 0.10,
     max_pairs: int = 20,
     dictionary: Optional[dict] = None,
 ) -> list[Contradiction]:

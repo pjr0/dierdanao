@@ -129,6 +129,11 @@ def main(
         "--search-k",
         help="搜索时返回的最大记忆数",
     ),
+    relevance_threshold: float = typer.Option(
+        0.0,
+        "--relevance-threshold",
+        help="open-mem 相关度阈值，过滤低于此分数的记忆（0.0-1.0，建议 0.3）",
+    ),
     output: str = typer.Option(
         "json",
         "--output",
@@ -150,6 +155,7 @@ def main(
         topic=topic,
         min_count=min_count,
         search_k=search_k,
+        relevance_threshold=relevance_threshold,
     )
 
     use_json = json_flag or output == "json"

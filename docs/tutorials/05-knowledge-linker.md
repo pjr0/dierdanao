@@ -27,11 +27,11 @@ knowledge-linker --output markdown
 ### 指定记忆查询
 
 ```bash
-# 查询与某条记忆的关联
-knowledge-linker --memory-id mem_abc123 --output json
+# 将一条记忆内容作为查询，找到相关记忆
+knowledge-linker "狗喜欢跟着主人上厕所，狗的祖先是群居动物" --output json
 
 # 限制返回数量
-knowledge-linker --top-k 5 --output json
+knowledge-linker "依恋理论中的安全基地概念" --top-k 5 --output json
 ```
 
 ### 参数调优

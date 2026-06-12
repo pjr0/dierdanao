@@ -96,7 +96,7 @@ def _output_markdown(contradictions, total_memories, similarity_threshold, scan_
 @app.command()
 def main(
     similarity_threshold: float = typer.Option(
-        0.75,
+        0.10,
         "--similarity-threshold",
         help="语义相似度下限，只检测高于此值的对",
     ),
