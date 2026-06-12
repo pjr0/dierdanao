@@ -28,7 +28,7 @@ knowledge-synthesis 是一个知识合成触发器。它不调用任何外部 AI
 |------|------|------|
 | 编程语言 | Python 3.10+ | 与 open-mem 一致 |
 | CLI 框架 | typer | 轻量、AI 友好 |
-| 数据源 | subprocess.run | 调用 open-mem search / open-mem list |
+| 数据源 | subprocess.run | 调用 open-mem search / open-mem list 获取相关记忆 |
 | 聚类与去重 | TF-IDF + 余弦相似度 | 纯本地计算，识别重复/高度重叠的记忆 |
 | LLM 调用 | 无 | 完全由 AI Agent 内建推理替代 |
 
@@ -41,7 +41,7 @@ knowledge-synthesis 是一个知识合成触发器。它不调用任何外部 AI
 1. 接收用户输入的主题关键词，或通过 `open-mem list --json` 获取全量记忆并自动识别当前最"成熟"的主题簇
 2. 若指定了主题关键词：调用 `open-mem search "<主题>" --top-k <N> --json` 获取相关记忆
 3. 若未指定主题（自动模式）：拉取全量记忆，用 TF-IDF + 聚类识别记忆数最多的主题簇
-4. 判断聚合后的记忆数量是否 >= `--min-count`（默认 5 条），低于此值则提示不满足合成条件
+4. 判断聚合后的记忆数量是否 >= `--min-count`（默认 5 条），低于此值则提示"该主题尚不满足合成条件"
 5. 对候选记忆进行去重：计算记忆间的成对相似度，标记高度重复（>0.92）的记忆，建议 AI Agent 合并这些高度相似项
 6. 按时间顺序（最新优先）排列候选记忆，输出合成候选包
 7. 不进行任何归纳总结或新内容生成
@@ -74,7 +74,6 @@ knowledge-synthesis [OPTIONS]
 | `--search-k` | int | 搜索时返回的最大记忆数 | 30 |
 | `--output` | str | 输出格式：json 或 markdown | json |
 | `--open-mem-path` | str | open-mem 可执行文件路径 | open-mem |
-| `--json` | flag | 强制 JSON 输出 | False |
 
 ### 3.3 输出格式
 
@@ -124,9 +123,11 @@ knowledge-synthesis [OPTIONS]
 ```markdown
 ## 知识合成候选包
 
-**主题**: 微服务数据库  
-**候选记忆数**: 8 | **时间跨度**: 2026-05-10 ~ 2026-05-15  
-**状态**: [OK] 满足合成条件
+**主题**: 微服务数据库
+**候选记忆数**: 8 | **时间跨度**: 2026-05-10 ~ 2026-05-15
+**状态**: 满足合成条件
+
+### 候选记忆（按时间排序）
 
 | # | 时间 | 内容摘要 |
 |:---|:---|:---|
@@ -137,9 +138,14 @@ knowledge-synthesis [OPTIONS]
 
 | 记忆 A | 记忆 B | 相似度 |
 |:---|:---|:---|
-| mem_001: 微服务架构中... | mem_005: K8s 是容器... | 0.94 |
+| mem_001: 微服务架构中... | mem_005: K8s 是容器编排... | 0.94 |
 
-> **合成建议**：1. 先合并高度重复的记忆对；2. 提炼各条记忆的核心观点；3. 发现观点间的层次关系（核心原则 → 具体模式 → 实践经验）；4. 整合为结构化的知识总结；5. 通过 `open-mem add` 存入知识库。
+> **合成建议**：请阅读以上记忆，执行以下步骤：
+> 1. 先合并高度重复的记忆对
+> 2. 提炼各条记忆的核心观点
+> 3. 发现观点间的层次关系（核心原则 → 具体模式 → 实践经验）
+> 4. 整合为一条结构化的知识总结，可用 Markdown 格式输出
+> 5. 将合成结果保存为新记忆，并通过 `open-mem add` 存入知识库
 ```
 
 ---
@@ -156,12 +162,36 @@ knowledge-synthesis [OPTIONS]
 
 ## 5. AI Agent 分析指引
 
+### 5.1 Skill 命令映射
+
+- 指定主题合成: `command("knowledge-synthesis --topic '微服务数据库' --output json")`
+- 自动选择最成熟主题: `command("knowledge-synthesis --output json")`
+- 快速查看: `command("knowledge-synthesis --topic '微服务' --output markdown")`
+
+### 5.2 分析步骤
+
 1. **检查状态**：若返回 `status: "insufficient"`，告知用户该主题记忆不足，建议继续积累。若返回 `status: "ready"`，继续下一步
 2. **处理重复记忆**：查看 `duplicates` 数组，对高度重复的记忆对，建议用户删除或合并。可调用 `open-mem update` 将重复记忆合并为一条
-3. **逐条阅读候选记忆**：提取每条记忆的核心观点（一句话概括）；识别观点间的层次：哪些是**原则/理论**，哪些是**模式/方法**，哪些是**实践/案例**
-4. **生成合成总结**：按"总-分"结构组织；先给出该主题的 1-2 句总体描述，然后按层次展开（原则 → 方法 → 案例）；标注每条观点的来源记忆 ID，保留可追溯性
-5. **存入知识库**：将合成结果用 `open-mem add` 存入；可选调用 `open-mem compress --topic "..."` 清理原始散落记忆
+3. **逐条阅读候选记忆**：提取每条记忆的核心观点（一句话概括）。识别观点间的层次：哪些是**原则/理论**，哪些是**模式/方法**，哪些是**实践/案例**
+4. **生成合成总结**：按"总-分"结构组织——先给出该主题的 1-2 句总体描述，然后按层次展开（原则 → 方法 → 案例）。标注每条观点的来源记忆 ID，保留可追溯性
+5. **存入知识库**：将合成结果用 `open-mem add "合成内容" --meta '{"type":"synthesis","topic":"...","sources":["mem_001",...]}'` 存入。可选调用 `open-mem compress --topic "..."` 清理原始散落记忆
 6. **不调用任何外部 API**，完全使用你自身的推理能力
+
+### 5.3 示例对话
+
+用户："帮我合成微服务数据库方面的知识"
+
+- 调用 `knowledge-synthesis --topic "微服务数据库"`
+- 若 ready，逐条分析记忆，输出：
+
+```
+## 微服务数据库 — 知识合成
+**核心原则**: 微服务架构倡导每个服务拥有独立数据库，以实现松耦合和独立部署。
+**常见模式**: Saga 用于处理分布式事务，CQRS 用于跨服务查询。
+**实践经验**: 我们正在从单体迁移，数据库拆分面临事务一致性挑战。
+**来源**: mem_001, mem_002, mem_003
+已将合成结果存入知识库。
+```
 
 ---
 
@@ -177,7 +207,29 @@ knowledge-synthesis [OPTIONS]
 
 ---
 
-## 7. 测试映射
+## 7. 测试要求
+
+### 7.1 单元测试覆盖
+
+| 测试模块 | 测试内容 | 覆盖率要求 |
+|---------|---------|-----------|
+| `test_cli.py` | 参数解析、输出格式、错误处理 | 100% |
+| `test_synthesis.py` | 搜索逻辑、去重检测、阈值判断、自动主题选择 | 100% |
+| `test_integration.py` | 使用真实 open-mem（或 mock）端到端验证 | 90% |
+
+### 7.2 测试用例
+
+1. **指定主题合成**：预置 6 条"微服务"相关记忆，验证返回 6 条候选
+2. **数量不足**：仅 3 条相关记忆，返回 status: "insufficient"
+3. **自动模式**：不指定 --topic 时自动选择记忆数最多的主题
+4. **去重检测**：预置一对相似度 0.95 的记忆，验证出现在 duplicates 中
+5. **空库处理**：无记忆时输出清晰提示
+6. **Markdown 输出**：含表格和合成建议
+7. **open-mem 不可用**：错误提示并退出码 1
+
+---
+
+## 8. 测试映射
 
 | 编号 | 测试函数 |
 |------|---------|
@@ -191,34 +243,22 @@ knowledge-synthesis [OPTIONS]
 
 ---
 
-## 8. 测试要求
-
-### 8.1 单元测试
-
-| 测试模块 | 测试内容 | 覆盖率要求 |
-|---------|---------|-----------|
-| `test_cli.py` | 参数解析、输出格式、错误处理 | 100% |
-| `test_synthesis.py` | 搜索逻辑、去重检测、阈值判断、自动主题选择 | 100% |
-| `test_integration.py` | 使用真实 open-mem（或 mock）端到端验证 | 90% |
-
----
-
 ## 9. 交付物清单
 
 | 文件 | 项目路径 | 说明 |
 |------|---------|------|
-| `knowledge_synthesis/cli.py` | `src/dierdanao/knowledge_synthesis/cli.py` | CLI 入口，typer 实现 |
-| `knowledge_synthesis/synthesis.py` | `src/dierdanao/knowledge_synthesis/synthesis.py` | 搜索聚合、去重检测、自动主题选择逻辑 |
+| `cli.py` | `src/dierdanao/knowledge_synthesis/cli.py` | CLI 入口，typer 实现 |
+| `synthesis.py` | `src/dierdanao/knowledge_synthesis/synthesis.py` | 搜索聚合、去重检测、自动主题选择逻辑 |
 | `SKILL.md` | `src/dierdanao/skills/knowledge-synthesis/SKILL.md` | AI Agent Skill 文件 |
-| `tests/` | `tests/test_knowledge_synthesis/` | 单元测试与集成测试 |
+| `tests/` | `tests/test_knowledge_synthesis/` | 单元测试与集成测试（test_cli.py、test_synthesis.py、test_integration.py） |
 
 ---
 
 ## 10. 验收标准
 
-- `knowledge-synthesis --topic "微服务" --output json` 返回合法 JSON，含 `candidates` 和 `status`
+- `knowledge-synthesis --topic "微服务" --output json` 返回合法 JSON，含 candidates 和 status
 - 候选记忆按时间降序排列
-- 高度重复记忆出现在 `duplicates` 中
+- 高度重复记忆出现在 duplicates 中
 - 记忆数不足时 status 为 insufficient 并有 message
 - 自动模式能正确选择最大主题簇
 - `--output markdown` 生成含表格和合成建议的报告
