@@ -30,6 +30,7 @@ MOCK_MATCHES = [
 ]
 
 
+# LINK-001
 def test_normal_query_json():
     with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
         result = runner.invoke(cli.app, ["测试文本"])
@@ -48,6 +49,7 @@ def test_normal_query_json():
     assert "metadata" not in data["matches"][0]
 
 
+# LINK-002
 def test_threshold_filter():
     with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
         result = runner.invoke(cli.app, ["测试文本", "--threshold", "0.8"])
@@ -59,6 +61,7 @@ def test_threshold_filter():
     assert data["matches"][0]["similarity"] == 0.87
 
 
+# LINK-002
 def test_high_threshold_no_results():
     with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
         result = runner.invoke(cli.app, ["测试文本", "--threshold", "0.95"])
@@ -68,6 +71,7 @@ def test_high_threshold_no_results():
     assert data["matches"] == []
 
 
+# LINK-003
 def test_output_markdown():
     with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=MOCK_MATCHES):
         result = runner.invoke(cli.app, ["测试文本", "--output", "markdown"])
@@ -137,6 +141,7 @@ def test_fuzzy_threshold_custom():
     assert data["matches"][1]["strength"] == "weak"
 
 
+# LINK-005
 def test_empty_results():
     with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=[]):
         result = runner.invoke(cli.app, ["测试文本"])
@@ -146,6 +151,7 @@ def test_empty_results():
     assert data["matches"] == []
 
 
+# LINK-004
 def test_search_error():
     """Test that OpenMemClient errors are handled gracefully."""
     with patch("dierdanao.open_mem_client.client.OpenMemClient.search", side_effect=RuntimeError("connection refused")):
@@ -165,6 +171,7 @@ def test_custom_open_mem_path():
     assert len(data["matches"]) == 1
 
 
+# LINK-004
 def test_open_mem_search_error():
     """When open-mem search fails with an error, CLI returns proper error."""
     with patch("dierdanao.open_mem_client.client.OpenMemClient.search", side_effect=RuntimeError("open-mem command failed")):

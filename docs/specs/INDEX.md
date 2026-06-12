@@ -17,27 +17,19 @@
    - 现有功能变更 → 更新对应的 `.md` 文件
 3. **需求编号**：每条可测试的需求用 `模块-序号` 格式编号（如 `UNINSTALL-001`）
 4. **你审核 spec**：确认需求准确完整
-5. **覆盖核对**（TDD 前的必检步骤）：
+5. **覆盖核对**（TDD 前的必检步骤，用 # 注释匹配而非扫描测试代码）：
 
    ```bash
-   # 检查 spec 中所有需求编号
+   # 列出 spec 中所有需求编号（去重）
    grep -o '[A-Z]\+-[0-9]\+' docs/specs/<feature>.md | sort -u
-   
-   # 检查测试 docstring 中引用的编号
-   grep -oP '(?<=DOCSTRING: )[A-Z]+-[0-9]+' tests/test_<feature>.py | sort -u
 
-   Wait — simpler approach: put the spec number ONLY in the test's docstring,
-   then match directly:
+   # 列出测试中引用的编号
+   grep -oP '# \K[A-Z]+-[0-9]+' tests/test_<feature>*.py | sort -u
 
-   # 检查 spec 中所有需求编号
-   grep -o '[A-Z]\+-[0-9]\+' docs/specs/<feature>.md | sort
-   
-   # 检查测试 docstring 中的引用
-   grep -oP '"""\K[A-Z]+-[0-9]+(?=:)' tests/test_<feature>.py | sort
-   
-   # 对比：diff 结果为空的说明全部覆盖
-   diff <(grep -o '[A-Z]\+-[0-9]\+' docs/specs/<feature>.md | sort) \
-        <(grep -oP '"""\K[A-Z]+-[0-9]+(?=:)' tests/test_<feature>.py | sort) && echo "✓ Full coverage"
+   # 对比：diff 无输出 = 全覆盖
+   diff <(grep -o '[A-Z]\+-[0-9]\+' docs/specs/<feature>.md | sort -u) \
+        <(grep -oP '# \K[A-Z]+-[0-9]+' tests/test_<feature>*.py | sort -u) \
+        && echo "✓ Full coverage"
    ```
 
    **要求**：`diff` 无差异，或差异经你确认合理。
@@ -62,10 +54,11 @@
 |------|------|------|------|
 | dierdanao uninstall | `dierdanao-uninstall.md` | stable | 从 AI 工具目录卸载 skill 文件 |
 | dierdanao init | `dierdanao-init.md` | planned | 部署 skill 到 AI 工具目录 |
-| open-mem | `open-mem.md` | archived | 见 `spec/archive/open-mem-specification-v1.md` |
-| contradiction-finder | `contradiction-finder.md` | archived | 见 `spec/archive/contradiction-finder-specification-v1.md` |
-| gap-detector | `gap-detector.md` | archived | 见 `spec/archive/gap-detector-specification-v1.md` |
-| hypothesis-generator | `hypothesis-generator.md` | archived | 见 `spec/archive/hypothesis-generator-specification-v1.md` |
-| knowledge-linker | `knowledge-linker.md` | archived | 见 `spec/archive/knowledge-linker-specification-v2.md` |
-| knowledge-synthesis | `knowledge-synthesis.md` | archived | 见 `spec/archive/knowledge-synthesis-specification-v1.md` |
-| open-mem-doctor | `open-mem-doctor.md` | archived | 见 `spec/archive/open-mem-doctor-specification-v1.md` |
+| open-mem | `open-mem.md` | stable | 核心记忆引擎（CRUD、压缩、去重、索引修复） |
+| open-mem-client | `open-mem-client.md` | planned | Python 客户端库 |
+| open-mem-doctor | `open-mem-doctor.md` | stable | 14 项健康诊断检查 |
+| contradiction-finder | `contradiction-finder.md` | stable | 语义矛盾检测 |
+| gap-detector | `gap-detector.md` | stable | 知识空白扫描 |
+| hypothesis-generator | `hypothesis-generator.md` | stable | 假设生成 |
+| knowledge-linker | `knowledge-linker.md` | stable | 语义关联查询 |
+| knowledge-synthesis | `knowledge-synthesis.md` | stable | 知识合成 |

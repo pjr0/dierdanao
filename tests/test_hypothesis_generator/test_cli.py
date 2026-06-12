@@ -36,6 +36,7 @@ def test_normal_scan_json():
     assert isinstance(data["hypotheses"], list)
 
 
+# HYPO-006
 def test_output_markdown():
     with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
         mock_instance = MockClient.return_value
@@ -58,6 +59,7 @@ def test_topic_option():
     mock_instance.search.assert_called_once_with("微服务", 15)
 
 
+# HYPO-003
 def test_rules_filter():
     with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
         mock_instance = MockClient.return_value
@@ -81,6 +83,7 @@ def test_max_hypotheses():
     assert data["total_hypotheses"] <= 2
 
 
+# HYPO-005
 def test_empty_memory_list():
     with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
         mock_instance = MockClient.return_value
@@ -120,6 +123,7 @@ def test_json_flag():
     assert "hypotheses" in data
 
 
+# HYPO-007
 def test_open_mem_not_found():
     """When open-mem binary is not available, exit with error."""
     with patch("dierdanao.hypothesis_generator.cli.OpenMemClient", side_effect=FileNotFoundError("open-mem not found")):

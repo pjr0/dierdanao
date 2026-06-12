@@ -19,6 +19,7 @@ def engine():
 
 
 class TestCompression:
+    # OPENMEM-007
     def test_compress_merges_multiple_memories(self, engine):
         engine.add("python is a programming language for data science")
         engine.add("python excels at machine learning tasks")
@@ -27,11 +28,13 @@ class TestCompression:
         assert result["status"] == "success"
         assert result["memory_id"].startswith("mem_")
 
+    # OPENMEM-008
     def test_compress_skipped_when_not_enough_memories(self, engine):
         engine.add("python programming")
         result = engine.compress("python")
         assert result["status"] == "skipped"
 
+    # OPENMEM-007
     def test_compress_with_keep_originals_retains_sources(self, engine):
         engine.add("python is a programming language for data science")
         engine.add("python excels at machine learning tasks")
@@ -40,6 +43,7 @@ class TestCompression:
         items = engine.list_memories(recent=10)
         assert len(items) == 3
 
+    # OPENMEM-007
     def test_compress_records_provenance(self, engine):
         engine.add("python is a programming language for data science")
         mid2 = engine.add("python excels at machine learning tasks")
@@ -51,6 +55,7 @@ class TestCompression:
         assert provenance.get("topic") == "python"
         assert len(provenance.get("sources", [])) >= 1
 
+    # OPENMEM-008
     def test_compress_protected_memories_are_kept(self, engine):
         engine.add("python is great for data science")
         engine.add("python excels at machine learning")
@@ -61,6 +66,7 @@ class TestCompression:
         protected = [m for m in items if m["metadata"].get("compressible") is False]
         assert len(protected) == 1
 
+    # OPENMEM-007
     def test_compress_writes_to_compression_log(self, engine):
         engine.add("python is a programming language for data science")
         engine.add("python excels at machine learning tasks")
@@ -71,6 +77,7 @@ class TestCompression:
         conn.close()
         assert count >= 1
 
+    # OPENMEM-007
     def test_compress_depth_increments(self, engine):
         engine.add("python is a programming language for data science")
         engine.add("python excels at machine learning tasks")

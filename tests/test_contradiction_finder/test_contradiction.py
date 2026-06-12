@@ -22,6 +22,7 @@ def test_load_default_dictionary():
     assert len(d["否定模式词"]) >= 8
 
 
+# CONTR-004
 def test_load_custom_dictionary():
     custom = {
         "对立概念": [["foo", "bar"]],
@@ -45,6 +46,7 @@ def test_load_dictionary_not_found():
         load_dictionary(Path("/nonexistent/dict.json"))
 
 
+# CONTR-001
 def test_detect_opposition_keywords():
     dict_data = load_dictionary()
     mem_a = Memory(id="a", content="单体数据库很方便", keywords=["单体", "数据库"])
@@ -62,6 +64,7 @@ def test_detect_opposition_keywords_no_match():
     assert ev is None
 
 
+# CONTR-002
 def test_detect_negation_a_negates():
     dict_data = load_dictionary()
     mem_a = Memory(id="a", content="共享数据库不应该被采用")
@@ -72,6 +75,7 @@ def test_detect_negation_a_negates():
     assert "记忆 A" in ev.detail
 
 
+# CONTR-002
 def test_detect_negation_b_negates():
     dict_data = load_dictionary()
     mem_a = Memory(id="a", content="使用单体架构比较好")
@@ -112,6 +116,7 @@ def test_detect_metadata_conflict_missing():
     assert ev is None
 
 
+# CONTR-005
 def test_scan_empty():
     result = scan([])
     assert result == []
@@ -123,6 +128,7 @@ def test_scan_single():
     assert result == []
 
 
+# CONTR-006
 def test_scan_no_contradiction():
     mem_a = Memory(id="a", content="今天天气很好")
     mem_b = Memory(id="b", content="Python 是一种编程语言")
@@ -130,6 +136,7 @@ def test_scan_no_contradiction():
     assert result == []
 
 
+# CONTR-001
 def test_scan_with_opposition():
     mem_a = Memory(id="a", content="单体数据库很方便", keywords=["单体", "数据库"])
     mem_b = Memory(id="b", content="微服务架构应该避免共享数据库", keywords=["微服务", "共享数据库"])
@@ -148,6 +155,7 @@ def test_scan_max_pairs():
     assert len(result) <= 2
 
 
+# CONTR-003
 def test_scan_similarity_threshold_filters():
     mem_a = Memory(id="a", content="完全不同的话题内容 blah blah")
     mem_b = Memory(id="b", content="也是完全不同的话题内容 foo bar")

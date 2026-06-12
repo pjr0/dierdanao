@@ -43,6 +43,7 @@ def _run_rule(rule_func, memories, texts=None):
     return rule_func(memories, sim_matrix, ids, texts, rng, counter, vec)
 
 
+# HYPO-001
 def test_analogy_transfer_generates_hypothesis():
     memories = [
         {"id": "mem_1", "content": "微服务 架构 数据库 拆分 服务发现"},
@@ -111,6 +112,7 @@ def test_trend_extrapolation_no_trend():
     assert len(results) == 0
 
 
+# HYPO-002
 def test_opposite_completion_positive_to_negative():
     memories = [
         {"id": "mem_1", "content": "微服务架构具有高度灵活性和可扩展性等优点"},
@@ -121,6 +123,7 @@ def test_opposite_completion_positive_to_negative():
     assert "弊大于利" in results[0]["statement"] or "反面" in results[0]["statement"]
 
 
+# HYPO-002
 def test_opposite_completion_negative_to_positive():
     memories = [
         {"id": "mem_1", "content": "微服务架构的主要缺点是复杂性高存在通信瓶颈"},

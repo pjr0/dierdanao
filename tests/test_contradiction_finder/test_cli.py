@@ -18,6 +18,7 @@ def test_cli_help():
     assert "similarity-threshold" in result.output
 
 
+# CONTR-008
 def test_cli_open_mem_not_found():
     result = runner.invoke(
         app, ["--open-mem-path", "/nonexistent/open-mem"]
@@ -43,12 +44,14 @@ def test_output_json_format(monkeypatch):
     assert data["contradictions"][0]["evidence"][0]["type"] == "对立关键词"
 
 
+# CONTR-005
 def test_output_json_empty():
     result = _output_json([], 0, 0.75, "2026-05-15T16:00:00Z")
     data = json.loads(result)
     assert data["contradictions"] == []
 
 
+# CONTR-007
 def test_output_markdown_with_contradictions():
     mem_a = Memory(id="a", content="单体应用共享数据库，跨表 JOIN 很方便", keywords=["单体"])
     mem_b = Memory(id="b", content="微服务架构应该避免共享数据库", keywords=["微服务"])
@@ -64,6 +67,7 @@ def test_output_markdown_with_contradictions():
     assert "对立关键词" in result
 
 
+# CONTR-005
 def test_output_markdown_empty():
     result = _output_markdown([], 0, 0.75, "2026-05-15T16:00:00Z")
     assert "未发现潜在矛盾" in result
@@ -75,6 +79,7 @@ def test_cli_invalid_output_format():
     assert "潜在矛盾报告" in result.output
 
 
+# CONTR-003
 def test_cli_similarity_threshold_high(monkeypatch):
     """High --similarity-threshold returns no contradictions for low-sim pairs."""
     from dierdanao.contradiction_finder.models import Memory as Mem
@@ -92,6 +97,7 @@ def test_cli_similarity_threshold_high(monkeypatch):
     assert len(data["contradictions"]) == 0
 
 
+# CONTR-003
 def test_cli_similarity_threshold_low(monkeypatch):
     """Low --similarity-threshold returns contradictions."""
     from dierdanao.contradiction_finder.models import Memory as Mem
@@ -126,6 +132,7 @@ def test_cli_max_pairs(monkeypatch):
     assert len(data["contradictions"]) <= 3
 
 
+# CONTR-004
 def test_cli_dictionary_not_found():
     """--dictionary pointing to nonexistent file returns error."""
     result = runner.invoke(app, ["--dictionary", "/nonexistent/dict.json"])

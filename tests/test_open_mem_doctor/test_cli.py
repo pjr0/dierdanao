@@ -36,6 +36,7 @@ def test_cli_invalid_output_format():
     assert "diagnostics report" in result.output
 
 
+# DOCTOR-008
 def test_cli_checks_filter():
     result = runner.invoke(app, ["--checks", "C01,C02", "--output", "json"])
     if result.exit_code == 1:
@@ -46,6 +47,7 @@ def test_cli_checks_filter():
     assert set(check_ids) == {"C01", "C02"}
 
 
+# DOCTOR-009
 def test_cli_json_flag():
     result = runner.invoke(app, ["--json"])
     try:
@@ -56,6 +58,7 @@ def test_cli_json_flag():
         pytest.fail("Output was not valid JSON with --json flag")
 
 
+# DOCTOR-001
 def test_compute_overall_status_healthy():
     results = [
         CheckResult(id="C01", name="test", status="PASS", message="ok"),
@@ -64,6 +67,7 @@ def test_compute_overall_status_healthy():
     assert _compute_overall_status(results) == "HEALTHY"
 
 
+# DOCTOR-003
 def test_compute_overall_status_degraded():
     results = [
         CheckResult(id="C01", name="test", status="PASS", message="ok"),
@@ -72,6 +76,7 @@ def test_compute_overall_status_degraded():
     assert _compute_overall_status(results) == "DEGRADED"
 
 
+# DOCTOR-002
 def test_compute_overall_status_critical():
     results = [
         CheckResult(id="C01", name="test", status="PASS", message="ok"),
@@ -89,6 +94,7 @@ def test_compute_overall_status_fail_overrides_warn():
     assert _compute_overall_status(results) == "CRITICAL"
 
 
+# DOCTOR-001
 def test_output_json_all_pass():
     checks = [
         CheckResult(id="C01", name="CLI check", status="PASS", message="ok"),
@@ -108,6 +114,7 @@ def test_output_json_all_pass():
     assert data["summary"]["passed"] == 1
 
 
+# DOCTOR-009
 def test_output_json_with_fix():
     checks = [
         CheckResult(
@@ -126,6 +133,7 @@ def test_output_json_with_fix():
     assert data["checks"][0]["fix"] == "Reinitialize the index"
 
 
+# DOCTOR-010
 def test_output_markdown_contains_table():
     checks = [
         CheckResult(id="C01", name="CLI", status="PASS", message="ok"),
@@ -144,6 +152,7 @@ def test_output_markdown_contains_table():
     assert "Recommendations" in result
 
 
+# DOCTOR-010
 def test_output_markdown_healthy_no_recommendations():
     checks = [
         CheckResult(id="C01", name="CLI", status="PASS", message="ok"),

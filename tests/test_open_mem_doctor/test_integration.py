@@ -36,6 +36,7 @@ def test_resolve_data_dir_fallback():
     assert result == Path.home() / ".open-mem" / "data"
 
 
+# DOCTOR-006
 def test_check_cli_available_not_found():
     result = check_cli_available("/nonexistent/open-mem-binary", Path("/tmp"))
     assert result.status == "FAIL"
@@ -56,6 +57,7 @@ def test_check_cli_available_with_mocked_run(monkeypatch):
     assert "available" in result.message
 
 
+# DOCTOR-006
 def test_check_cli_available_failed_run(monkeypatch):
     def mock_run(cmd, *args, **kwargs):
         class Result:
@@ -118,6 +120,7 @@ def test_check_faiss_sqlite_consistency_match(temp_dir, faiss_index_file, sqlite
     assert result.status == "PASS"
 
 
+# DOCTOR-007
 def test_check_memory_count_health_no_db(temp_dir):
     result = check_memory_count_health("open-mem", temp_dir)
     assert result.status == "WARN"
@@ -128,12 +131,14 @@ def test_check_memory_count_health_with_data(temp_dir, sqlite_db):
     assert result.status == "PASS"
 
 
+# DOCTOR-003
 def test_check_disk_space_no_dir(temp_dir):
     result = check_disk_space("open-mem", Path("/nonexistent"))
     assert result.status == "PASS"
     assert "SKIP" in result.message
 
 
+# DOCTOR-003
 def test_check_disk_space_with_dir(temp_dir):
     result = check_disk_space("open-mem", temp_dir)
     assert result.status == "PASS"
@@ -166,6 +171,7 @@ def test_run_all_checks_default():
     assert all_ids == expected
 
 
+# DOCTOR-008
 def test_run_all_checks_filtered():
     results = run_all_checks(
         open_mem_path="/nonexistent/open-mem",
@@ -176,6 +182,7 @@ def test_run_all_checks_filtered():
     assert results[1].id == "C02"
 
 
+# DOCTOR-004
 def test_check_skill_real_installed():
     for check_id, cli, mod in SKILLS:
         result = check_skill_health(
@@ -188,6 +195,7 @@ def test_check_skill_real_installed():
         )
 
 
+# DOCTOR-005
 def test_check_skill_not_installed():
     result = check_skill_health(
         "open-mem", Path("/tmp"),
@@ -232,6 +240,7 @@ def test_check_skill_cli_fails_mocked(monkeypatch):
     assert result.status == "FAIL"
 
 
+# DOCTOR-007
 def test_check_memory_count_health_empty_db(temp_dir):
     """Empty SQLite database returns INFO (not PASS), no crash."""
     db_path = temp_dir / "metadata.db"

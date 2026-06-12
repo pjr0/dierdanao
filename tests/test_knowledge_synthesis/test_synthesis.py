@@ -28,6 +28,7 @@ def _mr(**kw):
 # ── compute_similarities ────────────────────────────────────────────────
 
 
+# SYNTH-005
 def test_compute_similarities_empty():
     sim = compute_similarities([])
     assert sim.shape == (0, 0)
@@ -46,6 +47,7 @@ def test_compute_similarities_different():
 # ── detect_duplicates ───────────────────────────────────────────────────
 
 
+# SYNTH-005
 def test_detect_duplicates_empty():
     assert detect_duplicates([]) == []
 
@@ -55,6 +57,7 @@ def test_detect_duplicates_single():
     assert detect_duplicates([mem]) == []
 
 
+# SYNTH-004
 def test_detect_duplicates_identical():
     mem_a = Memory(id="a", content="微服务架构中每个服务有自己独立的数据库")
     mem_b = Memory(id="b", content="微服务架构中每个服务有自己独立的数据库")
@@ -98,6 +101,7 @@ def test_extract_keywords_returns_terms():
 # ── synthesize (with topic mocks) ────────────────────────────────────────
 
 
+# SYNTH-002
 def test_synthesize_with_topic_insufficient(monkeypatch):
     monkeypatch.setattr(
         "dierdanao.open_mem_client.client.OpenMemClient.search",
@@ -107,6 +111,7 @@ def test_synthesize_with_topic_insufficient(monkeypatch):
     assert result.status == "insufficient"
 
 
+# SYNTH-002
 def test_synthesize_without_topic_insufficient(monkeypatch):
     monkeypatch.setattr(
         "dierdanao.open_mem_client.client.OpenMemClient.list_memories",
@@ -120,6 +125,7 @@ def test_synthesize_without_topic_insufficient(monkeypatch):
 # ── fetch_memories ──────────────────────────────────────────────────────
 
 
+# SYNTH-007
 def test_fetch_memories_not_found():
     with pytest.raises(RuntimeError, match="open-mem executable not found"):
         fetch_memories("/nonexistent/open-mem-binary")
@@ -137,6 +143,7 @@ def test_fetch_memories_failed(monkeypatch):
         fetch_memories("open-mem")
 
 
+# SYNTH-007
 def test_synthesize_with_topic_error(monkeypatch):
     def mock_search(self, query, top_k=30):
         raise OpenMemError("something went wrong")
@@ -169,6 +176,7 @@ def test_candidate_sorting(monkeypatch):
     assert result.candidates[1].id == "mem_001"
 
 
+# SYNTH-004
 def test_duplicate_in_result(monkeypatch):
     def mock_search(self, query, top_k=30):
         return [

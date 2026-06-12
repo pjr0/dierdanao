@@ -33,6 +33,7 @@ def test_find_quantity_sparsity():
     assert "数量稀疏" in gap_types
 
 
+# GAP-004
 def test_no_gaps_for_balanced_clusters():
     memories = [
         {"id": f"mem_{i}", "content": f"content {i}"} for i in range(9)
@@ -62,6 +63,7 @@ def test_no_gaps_for_balanced_clusters():
     assert len(density_gaps) == 0
 
 
+# GAP-008
 def test_density_gap_detected():
     memories = [
         {"id": f"mem_{i}", "content": f"content {i}"} for i in range(6)
@@ -200,6 +202,7 @@ def test_missing_connection_detected():
     assert len(missing_types) >= 1
 
 
+# GAP-001
 def test_30_plus_memories_identifies_sparsity():
     """With 30+ memories, correctly identifies sparse clusters (spec 7.2.1)."""
     rng = np.random.RandomState(42)
@@ -233,6 +236,7 @@ def test_30_plus_memories_identifies_sparsity():
     assert any(g.get("memory_count", 0) <= 5 for g in sparse_gaps)
 
 
+# GAP-003
 def test_single_memory_all_islands():
     """With 1 memory and high threshold, it should be flagged as island (spec 7.2.3)."""
     rng = np.random.RandomState(42)
@@ -262,6 +266,7 @@ def test_single_memory_all_islands():
     assert summary[0]["size"] == 1
 
 
+# GAP-002
 def test_empty_memories_no_crash():
     result = []
     assert result == []

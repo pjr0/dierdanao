@@ -18,12 +18,14 @@ def engine():
 
 
 class TestCrud:
+    # OPENMEM-001
     def test_add(self, engine):
         result = engine.add("hello world", {"source": "test"})
         assert result["status"] == "success"
         assert result["memory_id"].startswith("mem_")
         assert result["content"] == "hello world"
 
+    # OPENMEM-002
     def test_search(self, engine):
         engine.add("machine learning is fun")
         engine.add("deep learning with neural networks")
@@ -31,20 +33,24 @@ class TestCrud:
         assert len(results) >= 1
         assert results[0]["score"] > 0
 
+    # OPENMEM-002
     def test_search_empty(self, engine):
         results = engine.search("nothing", top_k=5)
         assert results == []
 
+    # OPENMEM-003
     def test_delete(self, engine):
         result = engine.add("to be deleted")
         mid = result["memory_id"]
         del_result = engine.delete(mid)
         assert del_result["status"] == "success"
 
+    # OPENMEM-003
     def test_delete_not_found(self, engine):
         result = engine.delete("mem_nonexistent")
         assert result["status"] == "not_found"
 
+    # OPENMEM-004
     def test_update(self, engine):
         result = engine.add("original content")
         mid = result["memory_id"]
@@ -52,12 +58,14 @@ class TestCrud:
         assert update_result["status"] == "success"
         assert update_result["content"] == "updated content"
 
+    # OPENMEM-005
     def test_list(self, engine):
         engine.add("first memory")
         engine.add("second memory", skip_dedup=True)
         items = engine.list_memories(recent=10)
         assert len(items) == 2
 
+    # OPENMEM-006
     def test_stats(self, engine):
         engine.add("test memory")
         s = engine.stats()
@@ -73,6 +81,7 @@ class TestCrud:
 
 
 class TestPersistence:
+    # OPENMEM-015
     def test_reload_index(self, engine):
         engine.add("persistent memory")
         engine._save_index()
@@ -83,6 +92,7 @@ class TestPersistence:
         assert results[0]["content"] == "persistent memory"
         eng2.close()
 
+    # OPENMEM-015
     def test_sqlite_readable(self, engine):
         engine.add("sqlite test")
         import sqlite3
@@ -93,6 +103,7 @@ class TestPersistence:
 
 
 class TestConcurrency:
+    # OPENMEM-016
     def test_lock_prevents_concurrent_access(self):
         """Two processes cannot hold the write lock simultaneously."""
         with tempfile.TemporaryDirectory() as tmp:
@@ -121,6 +132,7 @@ class TestConcurrency:
             result = queue.get(timeout=5)
             assert result == "locked", f"Expected locked, got {result}"
 
+    # OPENMEM-016
     def test_lock_released_after_close(self):
         """After close(), a new process can acquire the lock."""
         with tempfile.TemporaryDirectory() as tmp:

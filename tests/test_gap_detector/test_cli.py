@@ -31,6 +31,7 @@ def test_normal_scan_json():
     assert data["total_memories"] == 5
 
 
+# GAP-005
 def test_output_markdown():
     with patch("dierdanao.open_mem_client.client.OpenMemClient.list_all", return_value=SAMPLE_MEMORIES):
         result = runner.invoke(cli.app, ["--output", "markdown"])
@@ -43,6 +44,7 @@ def test_output_markdown():
     assert "提示" in result.stdout
 
 
+# GAP-002
 def test_empty_memory_list():
     with patch("dierdanao.open_mem_client.client.OpenMemClient.list_all", return_value=[]):
         result = runner.invoke(cli.app, [])
@@ -60,6 +62,7 @@ def test_custom_clusters_param():
     assert data["num_clusters"] == 3
 
 
+# GAP-008
 def test_cluster_summary_items():
     with patch("dierdanao.open_mem_client.client.OpenMemClient.list_all", return_value=SAMPLE_MEMORIES):
         result = runner.invoke(cli.app, ["--clusters", "2"])
@@ -111,6 +114,7 @@ def test_cli_island_threshold(monkeypatch):
     assert len(island_gaps) >= 0
 
 
+# GAP-006
 def test_cli_open_mem_not_found():
     """When open-mem binary is not available, exit with error."""
     with patch("dierdanao.gap_detector.cli.OpenMemClient", side_effect=FileNotFoundError("open-mem not found")):

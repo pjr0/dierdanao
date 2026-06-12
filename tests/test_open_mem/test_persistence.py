@@ -33,6 +33,7 @@ def populated_engine():
 
 
 class TestPersistence:
+    # OPENMEM-015
     def test_save_and_load_index(self, engine):
         """Verify index survives engine close + reopen."""
         engine.add("persistent memory")
@@ -48,6 +49,7 @@ class TestPersistence:
         assert mid in ids
         eng2.close()
 
+    # OPENMEM-013
     def test_reindex_from_sqlite(self, populated_engine):
         """reindex() rebuilds FAISS index from SQLite after index loss."""
         data_dir = Path(populated_engine)
@@ -73,12 +75,14 @@ class TestPersistence:
         assert any("kubernetes" in c for c in contents)
         eng.close()
 
+    # OPENMEM-013
     def test_reindex_empty_database(self, engine):
         """reindex() handles empty SQLite gracefully."""
         result = engine.reindex()
         assert result["status"] == "success"
         assert result["reindexed_count"] == 0
 
+    # OPENMEM-014
     def test_reindex_remaps_faiss_ids(self, populated_engine):
         """reindex() produces continuous faiss_id sequence (0, 1, 2...)."""
         import sqlite3

@@ -26,6 +26,7 @@ def test_fetch_memories_mocked(monkeypatch):
     assert memories[1].keywords == []
 
 
+# CONTR-008
 def test_fetch_memories_not_found():
     """Real subprocess call: nonexistent binary → OpenMemNotFound → RuntimeError."""
     with pytest.raises(RuntimeError, match="open-mem executable not found"):
@@ -68,6 +69,7 @@ def test_end_to_end_with_mocked_memories(monkeypatch):
     assert len(results) >= 1
 
 
+# CONTR-004
 def test_custom_dictionary_affects_scan():
     custom_dict = {
         "对立概念": [["foo", "bar"]],
@@ -86,6 +88,7 @@ def test_custom_dictionary_affects_scan():
     assert results[0].memory_b.id == "b"
 
 
+# CONTR-007
 def test_markdown_output_contains_table():
     from dierdanao.contradiction_finder.cli import _output_markdown
     from dierdanao.contradiction_finder.models import Contradiction, Evidence, Memory

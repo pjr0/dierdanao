@@ -15,6 +15,7 @@ def test_cli_help():
     assert "min-count" in result.output
 
 
+# SYNTH-007
 def test_cli_open_mem_not_found():
     result = runner.invoke(
         app, ["--open-mem-path", "/nonexistent/open-mem"]
@@ -97,6 +98,7 @@ def test_output_json_error():
     assert "not found" in data["message"]
 
 
+# SYNTH-006
 def test_output_markdown_ready():
     mems = [
         Memory(id="mem_001", content="微服务架构独立数据库", created_at="2026-05-15T12:00:00Z"),
@@ -115,6 +117,7 @@ def test_output_markdown_ready():
     assert "合成建议" in output
 
 
+# SYNTH-006
 def test_output_markdown_insufficient():
     result = SynthesisResult(
         topic="容器安全",
@@ -143,6 +146,7 @@ def test_output_markdown_error():
     assert "not found" in output
 
 
+# SYNTH-006
 def test_output_markdown_with_duplicates():
     mem_a = Memory(id="mem_001", content="微服务架构中每个服务有自己独立的数据库")
     mem_b = Memory(id="mem_002", content="微服务架构中每个服务有自己独立的数据库")

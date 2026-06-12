@@ -47,6 +47,7 @@ def test_open_mem_client_call():
     assert args[1] == 5  # top_k
 
 
+# LINK-003
 def test_output_markdown_no_analysis():
     with patch("dierdanao.open_mem_client.client.OpenMemClient.search", return_value=[{"id": "mem_x", "content": "test", "score": 0.9, "metadata": {}}]):
         result = runner.invoke(cli.app, ["测试", "--output", "markdown"])

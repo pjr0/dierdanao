@@ -68,6 +68,7 @@ def test_custom_open_mem_path():
     MockClient.assert_called_once_with("/custom/path")
 
 
+# HYPO-006
 def test_markdown_output_contains_hypotheses():
     mems = [
         {"id": "m1", "content": "微服务架构具有高度灵活性等优点", "metadata": {}, "created_at": "", "updated_at": "", "is_compressed": False},
@@ -85,6 +86,7 @@ def test_markdown_output_contains_hypotheses():
     assert "| #" in result.stdout
 
 
+# HYPO-004
 def test_novelty_threshold_filters():
     mems = [
         {"id": "m1", "content": "微服务架构 数据库拆分 服务发现", "metadata": {}, "created_at": "", "updated_at": "", "is_compressed": False},

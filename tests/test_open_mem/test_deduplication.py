@@ -18,6 +18,7 @@ def _make_engine(monkeypatch, dedup_threshold="0.99", dedup_strategy="merge"):
 
 
 class TestDeduplication:
+    # OPENMEM-009
     def test_merge_strategy_keeps_longer_content(self, monkeypatch):
         gen = _make_engine(monkeypatch, dedup_strategy="merge")
         engine = next(gen)
@@ -29,6 +30,7 @@ class TestDeduplication:
         assert len(result["content"]) > 50
         next(gen, None)
 
+    # OPENMEM-010
     def test_skip_strategy_rejects_duplicate(self, monkeypatch):
         gen = _make_engine(monkeypatch, dedup_strategy="skip")
         engine = next(gen)
@@ -38,6 +40,7 @@ class TestDeduplication:
         assert "duplicate" in result.get("reason", "")
         next(gen, None)
 
+    # OPENMEM-009
     def test_skip_dedup_flag_bypasses_dedup(self, monkeypatch):
         gen = _make_engine(monkeypatch, dedup_strategy="merge")
         engine = next(gen)
@@ -51,6 +54,7 @@ class TestDeduplication:
         assert len(items) == 2
         next(gen, None)
 
+    # OPENMEM-009
     def test_dissimilar_content_not_deduped(self, monkeypatch):
         gen = _make_engine(monkeypatch, dedup_strategy="merge")
         engine = next(gen)
@@ -61,6 +65,7 @@ class TestDeduplication:
         assert len(items) == 2
         next(gen, None)
 
+    # OPENMEM-009
     def test_high_threshold_never_dedupes(self, monkeypatch):
         gen = _make_engine(monkeypatch, dedup_threshold="1.5", dedup_strategy="merge")
         engine = next(gen)
@@ -72,6 +77,7 @@ class TestDeduplication:
         next(gen, None)
 
 
+# OPENMEM-009
 def test_default_threshold_dedupes_identical(monkeypatch):
     """Default threshold (0.92) should deduplicate identical content."""
     monkeypatch.delenv("OPENMEM_DEDUP_THRESHOLD", raising=False)

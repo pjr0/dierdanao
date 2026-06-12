@@ -31,6 +31,7 @@ def test_cluster_returns_labels_and_centroids():
     assert len(set(labels)) <= 3
 
 
+# GAP-007
 def test_cluster_auto_k():
     texts = [
         "微服务架构设计",
@@ -52,6 +53,7 @@ def test_cluster_auto_k():
     assert centroids.shape[0] >= 1
 
 
+# GAP-007
 def test_auto_select_k():
     texts = ["微服务 架构 设计", "微服务 通信 网关", "微服务 数据库 拆分",
              "Kubernetes 容器 编排", "K8s 部署 扩缩容", "容器 镜像 管理"]
@@ -60,6 +62,7 @@ def test_auto_select_k():
     assert 1 <= k <= 6
 
 
+# GAP-007
 def test_auto_select_k_returns_1_for_single_sample():
     matrix = np.ones((1, 5))
     k = auto_select_k(matrix)
@@ -76,6 +79,7 @@ def test_extract_keywords():
     assert all(isinstance(k, list) for k in kw)
 
 
+# GAP-008
 def test_compute_density():
     texts = [
         "微服务架构设计 数据库拆分",
@@ -91,6 +95,7 @@ def test_compute_density():
         assert 0 <= d <= 1
 
 
+# GAP-008
 def test_compute_density_empty_cluster():
     matrix = np.ones((3, 5))
     labels = np.array([0, 0, 0])

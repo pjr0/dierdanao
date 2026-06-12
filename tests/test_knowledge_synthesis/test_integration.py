@@ -71,6 +71,7 @@ def test_fetch_memories_mocked_list(monkeypatch):
     assert memories[0].id == "mem_001"
 
 
+# SYNTH-001
 def test_end_to_end_with_topic(monkeypatch):
     def mock_search(self, query, top_k=30):
         return [
@@ -93,6 +94,7 @@ def test_end_to_end_with_topic(monkeypatch):
     assert result.candidates[0].id == "mem_001"
 
 
+# SYNTH-002
 def test_end_to_end_insufficient(monkeypatch):
     def mock_search(self, query, top_k=30):
         return [
@@ -110,6 +112,7 @@ def test_end_to_end_insufficient(monkeypatch):
     assert "3 条记忆" in result.message
 
 
+# SYNTH-004
 def test_end_to_end_with_duplicates(monkeypatch):
     def mock_search(self, query, top_k=30):
         return [
@@ -129,6 +132,7 @@ def test_end_to_end_with_duplicates(monkeypatch):
     assert len(result.duplicates) >= 1
 
 
+# SYNTH-005
 def test_empty_library(monkeypatch):
     monkeypatch.setattr(
         "dierdanao.open_mem_client.client.OpenMemClient.list_memories",
@@ -138,6 +142,7 @@ def test_empty_library(monkeypatch):
     assert result.status == "insufficient"
 
 
+# SYNTH-006
 def test_markdown_output_from_cli(monkeypatch):
     def mock_search(self, query, top_k=30):
         return [
@@ -197,6 +202,7 @@ def test_json_output_from_cli(monkeypatch):
     assert len(data["candidates"]) == 5
 
 
+# SYNTH-003
 def test_auto_select_topic_selects_largest_cluster(monkeypatch):
     monkeypatch.setattr(
         "dierdanao.open_mem_client.client.OpenMemClient.list_memories",
@@ -215,6 +221,7 @@ def test_auto_select_topic_selects_largest_cluster(monkeypatch):
     assert len(memories) >= 2
 
 
+# SYNTH-003
 def test_auto_select_topic_insufficient(monkeypatch):
     """Auto mode returns None topic when all clusters are below min_count."""
     monkeypatch.setattr(
