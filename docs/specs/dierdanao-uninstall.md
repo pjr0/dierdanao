@@ -83,7 +83,7 @@ Done. Restart your AI agent to apply changes.
   ...
   ✓ Memory data removed
 
-💡 Run 'pip uninstall dierdanao -y' to fully remove the package.
+Run 'pip uninstall dierdanao -y' to fully remove the package.
 Done. Restart your AI agent to apply changes.
 ```
 

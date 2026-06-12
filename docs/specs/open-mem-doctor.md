@@ -143,24 +143,24 @@ open-mem-doctor [OPTIONS]
 #### Markdown 输出
 
 ```markdown
-## 🏥 open-mem 健康诊断报告
+## open-mem 健康诊断报告
 
 **扫描时间**: 2026-05-16T14:00:00Z
 **数据目录**: /path/to/.open-mem
-**总体状态**: 🔶 DEGRADED（12/14 通过，1 警告，1 失败）
+**总体状态**: DEGRADED（12/14 通过，1 警告，1 失败）
 
 | 编号 | 检查项 | 状态 | 信息 |
 |:---|:---|:---|:---|
-| C01 | open-mem CLI | ✅ PASS | v1.0.0 可用 |
-| C04 | SQLite 数据库 | ❌ FAIL | PRAGMA integrity_check 返回数据库损坏 |
-| C07 | 磁盘空间 | ⚠️ WARN | 可用 45MB |
+| C01 | open-mem CLI | PASS | v1.0.0 可用 |
+| C04 | SQLite 数据库 | FAIL | PRAGMA integrity_check 返回数据库损坏 |
+| C07 | 磁盘空间 | WARN | 可用 45MB |
 
 ### 修复建议
 
 - **C04 (FAIL)**: 建议从备份恢复 metadata.db，或重新 open-mem init
 - **C07 (WARN)**: 磁盘空间不足 100MB，建议清理或迁移数据目录
 
-> 💡 **提示**：以上为机器检测结果，请结合实际情况判断是否需要采取修复措施。
+> **提示**：以上为机器检测结果，请结合实际情况判断是否需要采取修复措施。
 ```
 
 ---

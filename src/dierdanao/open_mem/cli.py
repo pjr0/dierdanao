@@ -215,7 +215,7 @@ def _print_inspect(result: dict, indent: int = 0):
     if result.get("status") == "not_found":
         print(f"{prefix}✗ 记忆未找到: {result['memory_id']}")
         return
-    tag = "📦" if result.get("is_compressed") else "📄"
+    tag = "[压缩]" if result.get("is_compressed") else "[原始]"
     print(f"{prefix}{tag} [{result['id']}] {result['content'][:80]}")
     print(f"{prefix}   创建时间: {result['created_at']}")
     if result.get("depth"):

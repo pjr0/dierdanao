@@ -34,7 +34,7 @@ def output_json(hypotheses: list[dict], topic: str | None):
 
 
 def output_markdown(hypotheses: list[dict], topic: str | None):
-    typer.echo("## 💡 假设生成报告\n")
+    typer.echo("## 假设生成报告\n")
     typer.echo(f"**主题**: {topic or '（全库扫描）'}  ")
     typer.echo(f"**生成假设数**: {len(hypotheses)}\n")
 
@@ -57,7 +57,7 @@ def output_markdown(hypotheses: list[dict], topic: str | None):
 
     typer.echo("")
     typer.echo(
-        "> 💡 **提示**：请对每条假设进行主观评估，选择最值得探索的 1-2 条，"
+        "> **提示**：请对每条假设进行主观评估，选择最值得探索的 1-2 条，"
         "规划验证路径（搜索资料、实验、专家访谈等）。"
         "验证后可将结论通过 `open-mem add` 存入知识库。"
     )

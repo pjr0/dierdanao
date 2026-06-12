@@ -343,7 +343,13 @@ version: 2.0.0
 
 ### 6.2 注册方式
 
-将 SKILL.md 放置于项目目录 `.opencode/skills/open-mem/SKILL.md`（或对应 Agent 的 skill 目录），Agent 启动时会自动加载。也可以通过 `dierdanao init` 自动部署。
+将 SKILL.md 放置于各 AI Agent 的技能目录，Agent 启动时会自动加载。也可以通过 `dierdanao init` 自动部署。
+
+| Agent | 项目级路径 | 全局路径 |
+|-------|-----------|---------|
+| OpenCode | `.opencode/skills/open-mem/SKILL.md` | `~/.config/opencode/skills/open-mem/SKILL.md` |
+| Claude Code | `.claude/skills/open-mem/SKILL.md` | `~/.claude/skills/open-mem/SKILL.md` |
+| Pi | `.pi/skills/open-mem/SKILL.md` | `~/.pi/agent/skills/open-mem/SKILL.md` |
 
 ### 6.3 分析指引
 
@@ -431,15 +437,15 @@ version: 2.0.0
 
 ## 10. 交付物清单
 
-| 文件 | 说明 |
-|------|------|
-| `memory_engine.py` | 核心引擎类，封装 FAISS 和 SQLite 的所有操作 |
-| `cli.py` | 命令行接口，基于 typer 实现 |
-| `config.py` | 配置管理，读取环境变量和 config.yaml |
-| `embedding.py` | Embedding 请求封装 |
-| `SKILL.md` | AI Agent Skill 文件模板 |
-| `tests/` | 完整的单元测试和集成测试 |
-| `README.md` | 安装指南、快速开始、CLI 参考 |
+| 文件 | 项目路径 | 说明 |
+|------|---------|------|
+| `memory_engine.py` | `src/dierdanao/open_mem/memory_engine.py` | 核心引擎类，封装 FAISS 和 SQLite 的所有操作 |
+| `cli.py` | `src/dierdanao/open_mem/cli.py` | 命令行接口，基于 typer 实现 |
+| `config.py` | `src/dierdanao/open_mem/config.py` | 配置管理，读取环境变量和 config.yaml |
+| `embedding.py` | `src/dierdanao/open_mem/embedding.py` | Embedding 请求封装 |
+| `SKILL.md` | `src/dierdanao/skills/open-mem/SKILL.md` | AI Agent Skill 文件模板 |
+| `tests/` | `tests/test_open_mem/` | 完整的单元测试和集成测试 |
+| `README.md` | `README.md` | 安装指南、快速开始、CLI 参考 |
 
 ---
 

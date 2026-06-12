@@ -37,7 +37,7 @@ def test_output_markdown():
         result = runner.invoke(cli.app, ["--output", "markdown"])
 
     assert result.exit_code == 0
-    assert "🕳️" in result.stdout
+    assert "知识空白扫描报告" in result.stdout
     assert "知识空白扫描报告" in result.stdout
     assert "总记忆数" in result.stdout
     assert "主题分布" in result.stdout

@@ -55,5 +55,5 @@ def test_output_markdown_no_analysis():
     assert result.exit_code == 0
     assert "关系是" not in result.stdout
     assert "关系为" not in result.stdout
-    assert "🟢 强" in result.stdout
+    assert "[强]" in result.stdout
     assert "提示" in result.stdout

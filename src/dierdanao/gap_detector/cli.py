@@ -32,12 +32,12 @@ def output_markdown(
     gaps: list[dict],
     cluster_summary: list[dict],
 ):
-    typer.echo("## 🕳️ 知识空白扫描报告\n")
+    typer.echo("## 知识空白扫描报告\n")
     typer.echo(f"**扫描时间**: {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}")
     typer.echo(f"**总记忆数**: {len(memories)} | **主题簇数**: {len(cluster_summary)}\n")
 
     if gaps:
-        typer.echo("### 🔴 发现的空白\n")
+        typer.echo("### 发现的空白\n")
         typer.echo("| 类型 | 主题关键词 | 证据 |")
         typer.echo("|:---|:---|:---|")
         for g in gaps:
@@ -56,7 +56,7 @@ def output_markdown(
             typer.echo(f"| {gap_type} | {keywords} | {evidence} |")
         typer.echo("")
 
-    typer.echo("### 📊 主题分布\n")
+    typer.echo("### 主题分布\n")
     typer.echo("| 簇 | 关键词 | 记忆数 | 内聚度 |")
     typer.echo("|:---|:---|:---|:---|")
     for cs in cluster_summary:
@@ -64,11 +64,11 @@ def output_markdown(
         kw = "、".join(cs.get("keywords", []))
         size = cs.get("size", 0)
         density = cs.get("density", 0.0)
-        flag = " 🚩" if size < 3 else ""
+        flag = " [稀疏]" if size < 3 else ""
         typer.echo(f"| {cid}{flag} | {kw} | {size} | {density:.2f} |")
 
     typer.echo("")
-    typer.echo("> 💡 **提示**：请基于以上空白报告，自行分析每个空白的填补优先级、推荐学习资源方向，并决定是否需要主动搜集相关领域知识。")
+    typer.echo("> **提示**：请基于以上空白报告，自行分析每个空白的填补优先级、推荐学习资源方向，并决定是否需要主动搜集相关领域知识。")
 
 
 @app.command()

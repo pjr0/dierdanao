@@ -140,7 +140,7 @@ def uninstall(
         _remove_data()
 
     if all_remove:
-        typer.secho("\n💡 Run 'pip uninstall dierdanao -y' to fully remove the package.", bold=True)
+        typer.secho("\nRun 'pip uninstall dierdanao -y' to fully remove the package.", bold=True)
 
     typer.secho("\nDone. Restart your AI agent to apply changes.", bold=True)
 

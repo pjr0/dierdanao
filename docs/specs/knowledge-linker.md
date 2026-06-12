@@ -97,7 +97,7 @@ knowledge-linker <content> [OPTIONS]
 #### Markdown 输出 (`--output markdown`)
 
 ```markdown
-## 🔍 相关记忆查询
+## 相关记忆查询
 
 **查询内容**: 我们正在从单体架构迁移到微服务，数据库拆分是最大挑战
 
@@ -106,7 +106,7 @@ knowledge-linker <content> [OPTIONS]
 | 0.87 | mem_abc123 | 微服务架构中，每个服务有自己独立的数据库 |
 | 0.73 | mem_def456 | 分布式事务的 Saga 模式适合最终一致性场景 |
 
-> 💡 **提示**：请基于以上记忆，自行分析它们与新知识的关系（如相似、补充、矛盾、因果等），并生成建议的双向链接。
+> **提示**：请基于以上记忆，自行分析它们与新知识的关系（如相似、补充、矛盾、因果等），并生成建议的双向链接。
 ```
 
 当 `--include-metadata` 启用时，Markdown 表格增加元数据列；JSON 每条匹配项包含 `metadata` 字段。

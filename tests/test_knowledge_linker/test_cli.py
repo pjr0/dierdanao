@@ -77,13 +77,13 @@ def test_output_markdown():
         result = runner.invoke(cli.app, ["测试文本", "--output", "markdown"])
 
     assert result.exit_code == 0
-    assert "## 🔍 相关记忆查询" in result.stdout
+    assert "相关记忆查询" in result.stdout
     assert "**查询内容**: 测试文本" in result.stdout
     assert "| 相关性 | 记忆 ID | 内容摘要 |" in result.stdout
     assert "0.87" in result.stdout
     assert "mem_abc123" in result.stdout
-    assert "🟢 强" in result.stdout
-    assert "🟡 弱" in result.stdout
+    assert "[强]" in result.stdout
+    assert "[弱]" in result.stdout
     assert "提示" in result.stdout
 
 

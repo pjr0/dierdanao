@@ -69,7 +69,7 @@ def _output_markdown(result) -> str:
         lines.append(f"**状态**: ⏳ 记忆不足\n\n{result.message}")
         return "\n".join(lines)
 
-    lines.append("## 🧪 知识合成候选包\n")
+    lines.append("## 知识合成候选包\n")
     time_str = ""
     if result.time_span:
         time_str = (
@@ -79,7 +79,7 @@ def _output_markdown(result) -> str:
     lines.append(
         f"**主题**: {result.topic}  \n"
         f"**候选记忆数**: {len(result.candidates)}{time_str}  \n"
-        f"**状态**: ✅ 满足合成条件\n"
+        f"**状态**: [OK] 满足合成条件\n"
     )
 
     lines.append("### 候选记忆（按时间排序）\n")
@@ -90,7 +90,7 @@ def _output_markdown(result) -> str:
         lines.append(f"| {idx} | {ts} | {_content_preview(m.content)} |")
 
     if result.duplicates:
-        lines.append("\n### ⚠️ 高度重复记忆\n")
+        lines.append("\n### 高度重复记忆\n")
         lines.append("| 记忆 A | 记忆 B | 相似度 |")
         lines.append("|:---|:---|:---|")
         for d in result.duplicates:
@@ -101,7 +101,7 @@ def _output_markdown(result) -> str:
             )
 
     lines.append(
-        "\n> 💡 **合成建议**：请阅读以上记忆，执行以下步骤：\n"
+        "\n> **合成建议**：请阅读以上记忆，执行以下步骤：\n"
         "> 1. 先合并高度重复的记忆对\n"
         "> 2. 提炼各条记忆的核心观点\n"
         "> 3. 发现观点间的层次关系（核心原则 → 具体模式 → 实践经验）\n"

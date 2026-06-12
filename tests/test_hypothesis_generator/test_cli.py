@@ -44,7 +44,7 @@ def test_output_markdown():
         result = runner.invoke(cli.app, ["--output", "markdown"])
 
     assert result.exit_code == 0
-    assert "💡" in result.stdout
+    assert "假设生成报告" in result.stdout
     assert "假设生成报告" in result.stdout
     assert "假设列表" in result.stdout
     assert "如何验证" in result.stdout

@@ -58,7 +58,7 @@ def _output_json(contradictions, total_memories, similarity_threshold, scan_time
 
 def _output_markdown(contradictions, total_memories, similarity_threshold, scan_time):
     lines = [
-        "## ⚠️ 潜在矛盾报告",
+        "## 潜在矛盾报告",
         "",
         f"**扫描时间**: {scan_time}  ",
         f"**总记忆数**: {total_memories} | **相似度阈值**: {similarity_threshold}",
@@ -85,7 +85,7 @@ def _output_markdown(contradictions, total_memories, similarity_threshold, scan_
             )
         lines.append("")
         lines.append(
-            "> 💡 **提示**：以上为机器识别的潜在矛盾，"
+            "> **提示**：以上为机器识别的潜在矛盾，"
             "请结合上下文判断它们是否构成真正的逻辑冲突，"
             "并考虑如何调和或记录为对立观点。"
         )

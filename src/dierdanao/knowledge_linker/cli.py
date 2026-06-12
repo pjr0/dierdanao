@@ -62,7 +62,7 @@ def output_json(content: str, matches: list[dict], threshold: float, fuzzy_thres
 
 
 def output_markdown(content: str, matches: list[dict], fuzzy_threshold: float, include_metadata: bool):
-    typer.echo("## 🔍 相关记忆查询\n")
+    typer.echo("## 相关记忆查询\n")
     typer.echo(f"**查询内容**: {content}\n")
 
     cols = ["相关性", "记忆 ID", "内容摘要"]
@@ -76,7 +76,7 @@ def output_markdown(content: str, matches: list[dict], fuzzy_threshold: float, i
 
     for m in matches:
         sim = m.get("similarity", 0)
-        strength = "🟢 强" if sim >= fuzzy_threshold else "🟡 弱"
+        strength = "[强]" if sim >= fuzzy_threshold else "[弱]"
         mid = m.get("memory_id", "")
         content_text = m.get("content", "").replace("|", "\\|")
         cols_vals = [f"{sim:.2f} {strength}", mid, content_text]
@@ -87,7 +87,7 @@ def output_markdown(content: str, matches: list[dict], fuzzy_threshold: float, i
         typer.echo("| " + " | ".join(cols_vals) + " |")
 
     typer.echo("")
-    typer.echo("> 💡 **提示**：请优先关注标记为 🟢 强 的记忆，再参考 🟡 弱 相关记忆，分析它们与新知识的关系（相似、补充、矛盾、因果等）。")
+    typer.echo("> **提示**：请优先关注标记为 [强] 的记忆，再参考 [弱] 相关记忆，分析它们与新知识的关系（相似、补充、矛盾、因果等）。")
 
 
 @app.command()
