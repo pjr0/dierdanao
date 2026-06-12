@@ -119,9 +119,14 @@ def detect_metadata_conflict(mem_a: Memory, mem_b: Memory) -> Optional[Evidence]
     return None
 
 
+def _has_cjk(text: str) -> bool:
+    import re
+    return bool(re.search(r'[一-鿿㐀-䶿]', text))
+
+
 def scan(
     memories: list[Memory],
-    similarity_threshold: float = 0.10,
+    similarity_threshold: float = 0.75,
     max_pairs: int = 20,
     dictionary: Optional[dict] = None,
 ) -> list[Contradiction]:
@@ -130,6 +135,12 @@ def scan(
 
     if len(memories) < 2:
         return []
+
+    # Auto-lower threshold for CJK-dominated content where TF-IDF similarity is lower
+    if similarity_threshold == 0.75 and memories:
+        cjk_count = sum(1 for m in memories if _has_cjk(m.content))
+        if cjk_count > len(memories) * 0.5:
+            similarity_threshold = 0.10
 
     texts = [m.content for m in memories]
     sim_matrix = compute_similarities(texts)
