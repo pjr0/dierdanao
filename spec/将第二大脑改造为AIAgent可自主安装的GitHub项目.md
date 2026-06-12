@@ -205,6 +205,36 @@ SKILL.md 通过 `importlib.resources` 从已安装的 `dierdanao` 包中读取�
 4. 复制文件，默认跳过已有，--force 时覆盖
 5. 输出每项部署结果
 
+#### C2. dierdanao uninstall 命令
+
+`dierdanao uninstall` 是 `init` 的逆操作，移除已部署的 SKILL.md 文件。
+
+```bash
+# 移除所有工具的 skill 文件（项目级）
+dierdanao uninstall
+
+# 移除所有工具的 skill 文件（全局级）
+dierdanao uninstall --global
+
+# 只移除指定工具的 skill
+dierdanao uninstall --tool claude-code
+
+# 移除 skill 的同时删除记忆数据
+dierdanao uninstall --purge-data
+
+# 完全移除（skill + 数据 + 提示 pip uninstall）
+dierdanao uninstall --all
+```
+
+`uninstall` 命令的行为：
+
+1. 确定目标范围和工具（逻辑同 `init`，复用 `TOOL_PATHS`）
+2. 遍历 `skills/` 目录，删除各工具路径下对应的 skill 目录
+3. 如果 skill 目录已不存在，跳过（不报错）
+4. 输出每项移除结果（已移除/不存在）
+5. `--purge-data` 时删除 `.open-mem/` 数据目录
+6. `--all` 时执行 purge-data + 打印 `pip uninstall dierdanao -y` 提示
+
 #### D. install.sh 安装脚本
 
 脚本必须：

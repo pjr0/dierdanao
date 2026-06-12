@@ -7,17 +7,21 @@ last_updated: 2026-06-13
 
 # knowledge-linker
 
+核心定位：一个无 LLM 依赖的轻量语义记忆查询器，为 AI Agent 提供候选关联记忆，由 AI Agent 自主完成关联分析与洞察生成。
+
+> 版本 2.0 变更：移除 LLM 调用与分析功能，改为纯查询 + 为 AI Agent 提供分析指引。
+
 ## 1. 项目概述
 
 ### 1.1 使命定义
 
-通用知识关联查询工具。一个无 LLM 依赖的命令行工具，专注于从 open-mem 本地记忆库中检索与给定文本语义相近的记忆。不分析关系，不生成洞察，只返回最相关的记忆条目。所有后续的知识关联分析、关系判断、链接建议由 AI Agent 完成。
+knowledge-linker 是一个无 LLM 依赖的命令行工具，专注于从 open-mem 本地记忆库中检索与给定文本语义相近的记忆。它不分析关系，不生成洞察，只返回最相关的记忆条目。所有后续的知识关联分析、关系判断、链接建议均由调用方（AI Agent）通过其内置推理能力完成。
 
 ### 1.2 核心目标
 
 - **极简**：零外部 AI 调用，只做查询
 - **解耦**：与具体分析逻辑完全分离，可被任何工具或脚本使用
-- **精准传递上下文**：为 AI Agent 提供足够的相关记忆和元数据
+- **精准传递上下文**：为 AI Agent 提供足够的相关记忆和元数据，使其能够自主分析
 - **完全本地**：只依赖本地的 open-mem，数据不出设备
 
 ### 1.3 技术选型
@@ -27,13 +31,13 @@ last_updated: 2026-06-13
 | 编程语言 | Python 3.10+ | 与 open-mem 一致 |
 | CLI 框架 | typer | 轻量、自动文档、AI 友好 |
 | 子进程调用 | subprocess.run | 调用 open-mem search CLI |
-| LLM 调用 | 无 | 完全由 AI Agent 推理替代 |
+| LLM 调用 | 无 | 完全由 AI Agent 内建推理替代 |
 
 ### 1.4 去分析化设计
 
 - 不包含 LLM 调用：无 API 密钥、模型、prompt 相关配置
 - 不输出关系标签或理由：输出结果中仅有 memory_id、content、similarity、metadata 字段
-- 链接建议交由 AI Agent，根据返回的记忆自行推理关系
+- 链接建议交由 AI Agent：Skill 内包含分析指导，Agent 根据返回的记忆自行推理关系
 
 ---
 
@@ -42,9 +46,9 @@ last_updated: 2026-06-13
 ### 2.1 工作流程
 
 1. 接收用户输入的新知识文本
-2. 调用 open-mem search "<新知识文本>" --top-k <N> --json 获取语义相近的已有记忆
+2. 调用 `open-mem search "<新知识文本>" --top-k <N> --json` 获取语义相近的已有记忆
 3. 根据 `--threshold` 过滤低分记忆
-4. 按指定格式（JSON / Markdown）输出候选记忆列表
+4. 按指定格式（JSON / Markdown）输出候选记忆列表，附带每条记忆的 ID、内容、相似度及元数据
 5. 不进行任何关系分析、分类或建议链接生成
 
 ---
@@ -68,15 +72,15 @@ knowledge-linker <content> [OPTIONS]
 | `--open-mem-path` | str | open-mem 可执行文件路径 | open-mem |
 | `--include-metadata` | flag | 在输出中包含元数据字段 | False |
 
-已移除参数（因无 LLM 调用）：--model, --api-key, --base-url, --dry-run
+已移除参数：`--model`, `--api-key`, `--base-url`, `--dry-run`（因无 LLM 调用）
 
 ### 3.3 输出格式
 
-#### JSON 输出
+#### JSON 输出 (`--output json`)
 
 ```json
 {
-  "source": "我们正在从单体架构迁移到微服务",
+  "source": "我们正在从单体架构迁移到微服务，数据库拆分是最大挑战",
   "query_time": "2026-05-15T12:00:00Z",
   "threshold": 0.65,
   "matches": [
@@ -90,17 +94,22 @@ knowledge-linker <content> [OPTIONS]
 }
 ```
 
-#### Markdown 输出
+#### Markdown 输出 (`--output markdown`)
 
 ```markdown
 ## 🔍 相关记忆查询
 
-**查询内容**: 我们正在从单体架构迁移到微服务
+**查询内容**: 我们正在从单体架构迁移到微服务，数据库拆分是最大挑战
 
 | 相似度 | 记忆 ID | 内容摘要 |
 |:---|:---|:---|
 | 0.87 | mem_abc123 | 微服务架构中，每个服务有自己独立的数据库 |
+| 0.73 | mem_def456 | 分布式事务的 Saga 模式适合最终一致性场景 |
+
+> 💡 **提示**：请基于以上记忆，自行分析它们与新知识的关系（如相似、补充、矛盾、因果等），并生成建议的双向链接。
 ```
+
+当 `--include-metadata` 启用时，Markdown 表格增加元数据列；JSON 每条匹配项包含 `metadata` 字段。
 
 ---
 
@@ -110,21 +119,28 @@ knowledge-linker <content> [OPTIONS]
 |--------|------|--------|
 | `OPEN_MEM_PATH` | open-mem 可执行文件路径 | open-mem |
 
+仅此一个，无需任何 LLM 相关密钥。
+
 ---
 
 ## 5. AI Agent 分析指引
 
 1. **接收查询结果**：解析返回的 JSON，提取 `matches` 数组
-2. **评估相似度**：优先关注 similarity >= 0.75 的记忆，0.65-0.75 作为弱相关参考
-3. **自行判断关系**：阅读每条匹配记忆的内容，推断关系类别（相似/补充/矛盾/因果/实践应用）
-4. **生成建议链接**：若匹配记忆的元数据包含 title，使用 `[[title]]` 格式
-5. **不调用任何外部 API**
+2. **评估相似度**：优先关注 `similarity >= 0.75` 的记忆，0.65-0.75 作为弱相关参考
+3. **自行判断关系**：阅读每条匹配记忆的内容，与新知识对比，推断二者属于以下哪种关系：
+   - **相似** — 表达相近的观点或事实
+   - **补充** — 新知识扩展或细化了已有知识
+   - **矛盾** — 观点或事实存在冲突
+   - **因果** — 已有知识是背景或原因，新知识是结果或发展
+   - **实践应用** — 已有知识是理论，新知识是实践案例
+4. **生成建议链接**：若匹配记忆的元数据中包含 `title`，使用 `[[title]]` 格式；若无标题，截取记忆内容的前 50 个字符作为链接文本
+5. **不调用任何外部 API 进行分析**，完全使用你自身的推理能力
 
 ---
 
 ## 6. 需求清单
 
-- **LINK-001**: 正常查询 — 输入文本，返回包含 matches 数组的合法 JSON
+- **LINK-001**: 正常查询 — 输入文本，返回包含 `matches` 数组的合法 JSON
 - **LINK-002**: 阈值过滤 — `--threshold` 只返回高于阈值的记忆
 - **LINK-003**: Markdown 输出 — 包含表格和提示语，不含分析结论
 - **LINK-004**: open-mem 不可用 — 错误提示并退出码 1
@@ -144,11 +160,32 @@ knowledge-linker <content> [OPTIONS]
 
 ---
 
-## 8. 验收标准
+## 8. 测试要求
 
-- knowledge-linker "测试文本" --output json 返回合法 JSON，包含 matches 数组
-- 每条 match 包含 memory_id、content、similarity，无 relation 或 reason 字段
+### 8.1 单元测试
+
+| 测试模块 | 测试内容 | 覆盖率要求 |
+|---------|---------|-----------|
+| `test_cli.py` | 参数解析、--threshold 过滤、JSON/Markdown 输出 | 100% |
+| `test_integration.py` | 调用真实 open-mem（或 mock），验证子进程调用和结果解析 | 90% |
+
+---
+
+## 9. 交付物清单
+
+| 文件 | 说明 |
+|------|------|
+| `knowledge_linker/cli.py` | CLI 入口，typer 实现 |
+| `SKILL.md` | 内嵌完整分析指引的 AI Agent Skill 文件 |
+| `tests/` | 单元测试与集成测试 |
+
+---
+
+## 10. 验收标准
+
+- `knowledge-linker "测试文本" --output json` 返回合法 JSON，包含 `matches` 数组
+- 每条 match 至少包含 memory_id、content、similarity，无 `relation` 或 `reason` 字段
 - `--threshold` 参数正确过滤低分记忆
-- `--output markdown` 生成可读表格，不包含分析结论
-- 无任何网络请求（除调用本地 open-mem 子进程外）
-- open-mem 不可用时输出人类可读的错误信息
+- `--output markdown` 生成可读表格，且不包含分析结论
+- 无任何网络请求发生（除调用本地 open-mem 子进程外）
+- 当 open-mem 未安装或出错时，输出人类可读的错误信息

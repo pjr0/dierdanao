@@ -1,140 +1,142 @@
 ---
 name: open-mem
-version: 1.0.0
+version: 2.0.0
 status: stable
 last_updated: 2026-06-13
 ---
 
-# open-mem
+# open-mem — 本地向量记忆引擎
+
+核心定位：一个独立、通用、可迁移的本地向量记忆系统，为"第二大脑"提供持久化语义记忆能力。不依赖任何特定 AI 框架，仅通过标准 CLI 接口暴露能力，可被 OpenCode / Claude Code / Pi / LangChain / Harms 或任何能执行 Shell 命令的工具调用。
 
 ## 1. 项目概述
 
 ### 1.1 使命定义
 
-一个独立、通用、可迁移的本地向量记忆系统。平台无关，不依赖任何特定 AI 框架，仅通过标准 CLI 接口暴露能力。所有数据 100% 本地存储，基于向量嵌入实现语义级存储与检索。
+open-mem 是 AI Agent 的"记忆后端"。Agent 通过 CLI 命令调用 open-mem 的增删查改能力。open-mem 本身不感知 Agent 的存在，它只是一个标准的命令行工具。
 
 ### 1.2 核心目标
 
-- **本地优先**：所有数据存储在用户设备上，无云端依赖
-- **语义记忆**：基于向量嵌入实现语义级存储与检索
+- **本地优先**：所有数据 100% 存储在用户设备上，无云端依赖
+- **语义记忆**：基于向量嵌入实现语义级存储与检索，而非关键词匹配
 - **自动组织**：内置记忆压缩、去重合并、时间衰减等智能管理能力
-- **即时迁移**：FAISS 标准格式索引，可被任何支持 FAISS 的工具读取
+- **即时迁移**：采用 FAISS 标准格式存储索引，可被任何支持 FAISS 的工具直接读取
 
 ### 1.3 技术选型
 
 | 组件 | 选型 | 理由 |
 |------|------|------|
-| 向量索引 | FAISS IndexIDMap + IndexFlatIP | Meta 官方维护，十亿级性能 |
-| 元数据存储 | SQLite | 零配置、轻量嵌入、与 FAISS 互补 |
-| Embedding | 本地部署（默认 localhost:8080） | 支持任何 OpenAI 兼容接口 |
-| 编程语言 | Python 3.10+ | FAISS 绑定最成熟 |
-| CLI 框架 | typer | 类型提示、自动文档、AI 友好 |
+| 向量索引 | FAISS IndexIDMap + IndexFlatIP | Meta 官方维护，十亿级性能，标准化文件格式，生态最广 |
+| 元数据存储 | SQLite | 零配置、轻量嵌入式、与 FAISS 索引天然互补 |
+| Embedding 模型 | 本地部署，默认 llama.cpp (localhost:8080) | 通过环境变量 OPENMEM_EMBEDDING_MODEL 切换，支持任何 OpenAI 兼容接口，默认使用本地 1024 维 embedding 服务 |
+| 编程语言 | Python 3.10+ | 生态最丰富，FAISS 的 Python 绑定最成熟 |
+| CLI 框架 | typer | 原生支持类型提示，自动生成帮助文档，适合 AI 调用 |
+| 依赖管理 | pip + pyproject.toml | 标准 Python 打包方式，安装简便 |
 
 ---
 
 ## 2. 核心功能规格
 
-### 2.1 记忆 CRUD
+### 2.1 记忆 CRUD 操作
 
 #### add（添加记忆）
 
-- 输入：文本内容 + 可选元数据（dict）
-- 输出：唯一记忆 ID（格式 `mem_<uuid4>`）
-- 行为：Embedding 生成向量 → 写入 FAISS 索引 → 写入 SQLite → 返回 ID
+- **功能**: 将一段文本转换为向量并持久化存储
+- **输入**: 文本内容 `content` (string)，可选元数据 `metadata` (dict)
+- **输出**: 唯一记忆 ID (string)，格式 `mem_<uuid4>`
+- **行为**:
+  1. 对 content 进行 Embedding，生成向量
+  2. 将向量写入 FAISS 索引
+  3. 将原始文本、元数据写入 SQLite
+  4. 返回唯一记忆 ID
 
 #### search（语义搜索）
 
-- 输入：查询文本 + top_k（默认 5）
-- 输出：记忆列表，含 ID、内容、相似度分数、元数据
-- 行为：Embedding 查询 → FAISS 内积搜索 → 从 SQLite 检索完整数据 → 按相似度降序返回
+- **功能**: 根据查询文本，返回语义最相似的前 K 条记忆
+- **输入**: 查询文本 `query` (string)，返回数量 `top_k` (int，默认 5)
+- **输出**: 记忆列表，每条包含内容、元数据、相似度分数
+- **行为**:
+  1. 对 query 进行 Embedding
+  2. 在 FAISS 索引中执行内积搜索
+  3. 根据返回的 ID 从 SQLite 检索完整数据
+  4. 按相似度降序返回
 
 #### delete（删除记忆）
 
-- 输入：记忆 ID
-- 输出：success / not_found
-- 行为：从 FAISS 移除向量 → 从 SQLite 删除行
+- **功能**: 根据记忆 ID 删除指定记忆
+- **输入**: 记忆 ID `id` (string)
+- **输出**: 操作状态 `(success / not_found)`
+- **行为**:
+  1. 从 FAISS 索引中移除向量
+  2. 从 SQLite 中删除对应行
+  3. 返回操作结果
 
 #### update（更新记忆）
 
-- 输入：记忆 ID + 新内容
-- 行为：移除旧向量 → 对新内容 Embedding → 写入 FAISS → 更新 SQLite
+- **功能**: 更新指定记忆的内容，重新生成向量
+- **输入**: 记忆 ID `id` (string)，新内容 `content` (string)
+- **输出**: 操作状态 `(success / not_found)`
+- **行为**:
+  1. 从 FAISS 索引中移除旧向量
+  2. 对新内容进行 Embedding
+  3. 将新向量写入 FAISS 索引
+  4. 更新 SQLite 中的原始文本
 
 #### reindex（重建 FAISS 索引）
 
-- 输入：无
-- 输出：重建记忆数、向量维度
-- 行为：从 SQLite 查询全部记忆 → 创建空白 FAISS IndexIDMap → 逐条重新嵌入 → faiss_id 重映射为连续编号 → 覆盖保存
-- 触发场景：Embedding 服务崩溃导致 FAISS/SQLite 不一致、FAISS 索引损坏
+- **功能**: 从 SQLite 数据库中的全部记忆重建 FAISS 向量索引
+- **输入**: 无
+- **输出**: 操作状态、重建记忆数、向量维度
+- **触发条件**: 用户手动调用 `open-mem reindex`
+- **行为**:
+  1. 从 SQLite 查询全部记忆，按 `faiss_id` 排序
+  2. 创建一个新的空白 FAISS IndexIDMap
+  3. 遍历每条记忆，重新生成嵌入向量并写入新索引
+  4. 将 faiss_id 重映射为连续编号（0, 1, 2, ...），消除空洞
+  5. 更新 SQLite 中每条记忆的 `faiss_id` 字段
+  6. 覆盖保存 FAISS 索引文件
+- **使用场景**:
+  - Embedding 服务在 add 过程中崩溃，导致 FAISS 与 SQLite 不一致
+  - FAISS 索引文件损坏但 SQLite 数据完好
+  - 需要清理 faiss_id 空洞
 
 ### 2.2 智能记忆管理
 
 #### compress（自动压缩）
 
-- 触发：`open-mem compress --topic <主题>`
-- 行为：
-  1. 搜索主题下语义最相关的记忆（top-K）
-  2. 分层过滤：protected 记忆保留 → 已压缩跳过 → raw 进入压缩
-  3. 选取质心最近邻的代表记忆
-  4. 记录 provenance（压缩来源、深度、主题、数量）到 metadata
-  5. 可选删除原始记忆（`--keep-originals` 控制）
-- 阈值：`OPENMEM_COMPRESSION_THRESHOLD`（默认 50）
+- **功能**: 当某主题的记忆数量超过阈值时，从原始记忆中提取最代表性的一条作为压缩结果（无 LLM 调用，完全本地）
+- **触发条件**: 用户手动调用 `open-mem compress --topic <主题>`
+- **行为**:
+  1. 搜索指定主题下语义最相关的记忆（top-K，K 由阈值决定）
+  2. 分层过滤：
+     - protected 记忆（`compressible=false`）→ 不参与合并、不被删除，保留为上下文参考
+     - 已压缩记忆（`is_compressed=true`）→ 不再次压缩
+     - raw 未压缩记忆 → 进入压缩流程
+  3. 从候选未压缩记忆中，选取与主题语义最相似的一条（质心最近邻）作为代表
+  4. 代表记忆的 metadata 中记录 provenance（压缩来源 ID 列表、深度、主题、原始数量）
+  5. 删除被压缩的原始记忆（可选，通过 `--keep-originals` 控制）
+- **阈值配置**: 通过环境变量 `OPENMEM_COMPRESSION_THRESHOLD` 设置，默认 50 条
 
 #### deduplicate（去重合并）
 
-- 触发：add 时自动执行（`--no-dedup` 跳过）
-- 行为：搜索 top-3 相似记忆 → 最高相似度超过阈值（默认 0.92）时：
-  - merge 模式：保留更长内容
-  - skip 模式：拒绝添加，返回已有 ID
-- 策略：`OPENMEM_DEDUP_STRATEGY`（merge | skip）
+- **功能**: 在添加新记忆前，自动检查是否与已有记忆高度重复
+- **触发条件**: 在执行 `add` 命令时自动触发（可通过 `--no-dedup` 跳过）
+- **行为**:
+  1. 对新内容执行语义搜索，获取 top-3 相似记忆
+  2. 若最高相似度超过阈值（环境变量 `OPENMEM_DEDUP_THRESHOLD`，默认 0.92）：
+     - 合并模式 (merge): 保留内容更长的版本（保留更多信息）
+     - 跳过模式 (skip): 直接拒绝添加，返回已有记忆 ID
+  3. 若低于阈值，正常添加
+- **合并策略**: 通过环境变量 `OPENMEM_DEDUP_STRATEGY` 设置，可选 `merge` 或 `skip`
 
 #### decay（时间衰减）
 
-- 公式：`final_score = similarity × (1 + α × e^(-β × age_in_days))`
-- 启用：`OPENMEM_ENABLE_TIME_DECAY=true`
-- α、β 分别通过 `OPENMEM_DECAY_ALPHA` 和 `OPENMEM_DECAY_BETA` 配置
-
-### 2.3 数据持久化
-
-#### 目录结构
-
-```
-<project>/         或  ~/.open-mem/
-└── .open-mem/           └── data/
-    ├── faiss.index          ├── faiss.index
-    ├── metadata.db          ├── metadata.db
-    └── logs/                └── logs/
-```
-
-#### SQLite 表结构
-
-```sql
--- 记忆表
-CREATE TABLE memories (
-    id TEXT PRIMARY KEY,              -- mem_<uuid4>
-    content TEXT NOT NULL,            -- 原始文本
-    metadata TEXT DEFAULT '{}',       -- JSON 元数据
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    faiss_id INTEGER NOT NULL,        -- FAISS 索引位置
-    is_compressed BOOLEAN DEFAULT 0
-);
-
--- 压缩日志表
-CREATE TABLE compression_log (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    topic TEXT,
-    source_ids TEXT,                   -- JSON 数组
-    result_id TEXT,
-    depth INTEGER DEFAULT 1,           -- 压缩层级
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
-
-#### FAISS 索引
-
-- 类型：IndexIDMap(IndexFlatIP(dim))
-- 距离度量：内积（Inner Product）
-- 维度：由 Embedding 模型决定（默认 1024）
+- **功能**: 在搜索时根据记忆的创建/更新时间调整相似度分数
+- **行为**:
+  - 越新的记忆获得越高的时间加权
+  - 衰减公式: `final_score = similarity_score × (1 + α × e^(-β × age_in_days))`
+  - α 和 β 通过环境变量 `OPENMEM_DECAY_ALPHA` 和 `OPENMEM_DECAY_BETA` 配置
+- **启用**: 通过环境变量 `OPENMEM_ENABLE_TIME_DECAY=true` 开启
 
 ---
 
@@ -144,111 +146,241 @@ CREATE TABLE compression_log (
 
 | 命令 | 用途 | 示例 |
 |------|------|------|
-| `add` | 添加记忆 | `open-mem add "内容" --meta '{}'` |
-| `search` | 语义搜索 | `open-mem search "查询" --top-k 5` |
-| `delete` | 删除记忆 | `open-mem delete --id mem_xxx` |
-| `update` | 更新记忆 | `open-mem update --id mem_xxx --content "新内容"` |
-| `compress` | 压缩记忆 | `open-mem compress --topic "主题"` |
-| `list` | 列出记忆 | `open-mem list --recent 10` |
-| `stats` | 统计信息 | `open-mem stats` |
-| `inspect` | 查看压缩溯源 | `open-mem inspect --id mem_xxx` |
-| `reindex` | 重建 FAISS 索引 | `open-mem reindex` |
-| `init` | 初始化引擎 | `open-mem init` |
+| `open-mem add` | 添加新记忆 | `open-mem add "微服务架构采用独立数据库" --meta '{"source":"obsidian/note123"}'` |
+| `open-mem search` | 语义搜索 | `open-mem search "分布式事务处理" --top-k 5` |
+| `open-mem delete` | 删除记忆 | `open-mem delete --id mem_abc123` |
+| `open-mem update` | 更新记忆 | `open-mem update --id mem_abc123 --content "新内容"` |
+| `open-mem compress` | 压缩记忆 | `open-mem compress --topic "微服务" --keep-originals` |
+| `open-mem list` | 列出记忆 | `open-mem list --recent 10` |
+| `open-mem stats` | 统计信息 | `open-mem stats` |
+| `open-mem inspect` | 查看记忆压缩溯源 | `open-mem inspect --id mem_abc123` |
+| `open-mem reindex` | 重建 FAISS 索引（修复同步） | `open-mem reindex` |
+| `open-mem init` | 初始化引擎 | `open-mem init` |
 
 ### 3.2 通用参数
 
 | 参数 | 说明 | 默认值 |
 |------|------|--------|
-| `--data-dir` | 数据存储目录 | 自动检测 |
-| `--config` | 配置文件路径 | `~/.open-mem/config.yaml` |
-| `--json` | JSON 格式输出 | false |
-| `--verbose` | 详细日志 | false |
+| `--data-dir` | 数据存储目录 | `.open-mem/`（项目级，自动检测）；`~/.open-mem/data/`（用户级全局回退） |
+| `--config` | 配置文件路径 | `~/.open-mem/config.yaml`（用户级，全局共享） |
+| `--json` | 以 JSON 格式输出结果 | false |
+| `--verbose` | 启用详细日志输出 | false；设为 true 时日志级别从 WARNING 降为 DEBUG |
 
 ### 3.3 输出格式
 
+所有命令支持两种输出模式：
+
 人类可读模式（默认）：
+
 ```
 ✓ 记忆已添加 (ID: mem_abc123)
   内容: 微服务架构采用独立数据库模式
+  相似度: -
 ```
 
-JSON 模式：
+JSON 模式 (`--json`):
+
 ```json
-{"status": "success", "memory_id": "mem_abc123", "content": "..."}
+{
+  "status": "success",
+  "memory_id": "mem_abc123",
+  "content": "微服务架构采用独立数据库模式",
+  "metadata": {"source": "obsidian/note123"},
+  "timestamp": "2026-05-15T10:30:00Z"
+}
 ```
 
 ---
 
-## 4. 环境变量与配置
+## 4. 数据持久化规格
 
-### 4.1 环境变量
+### 4.1 目录结构
+
+**项目级模式（推荐）**
+
+```
+<project-root>/
+├── .open-mem/               # 数据目录（自动检测）
+│   ├── faiss.index          # FAISS 向量索引文件
+│   ├── metadata.db          # SQLite 元数据数据库
+│   └── logs/
+│       └── open-mem.log     # 运行日志（RotatingFileHandler, 3×1MB）
+├── .opencode/               # Agent 配置（独立目录）
+└── ...
+```
+
+**用户级全局模式（默认回退）**
+
+```
+~/.open-mem/
+├── data/
+│   ├── faiss.index          # FAISS 向量索引文件
+│   ├── metadata.db          # SQLite 元数据数据库
+│   └── logs/
+│       └── open-mem.log     # 运行日志
+├── config.yaml              # 用户配置文件
+```
+
+### 4.2 SQLite 表结构
+
+**表: memories**
+
+```sql
+CREATE TABLE memories (
+    id          TEXT PRIMARY KEY,          -- 唯一记忆 ID，格式: mem_<uuid4>
+    content     TEXT NOT NULL,             -- 原始文本内容
+    metadata    TEXT DEFAULT '{}',         -- JSON 格式的用户自定义元数据
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    faiss_id    INTEGER NOT NULL,          -- 对应 FAISS 索引中的位置
+    is_compressed BOOLEAN DEFAULT 0       -- 是否为压缩后的记忆
+);
+```
+
+**表: compression_log**
+
+```sql
+CREATE TABLE compression_log (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    topic       TEXT,                      -- 压缩主题
+    source_ids  TEXT,                      -- 被压缩的原始记忆 ID 列表 (JSON)
+    result_id   TEXT,                      -- 压缩后新记忆的 ID
+    depth       INTEGER DEFAULT 1,         -- 压缩层级深度（1=原始记忆→摘要, 2=摘要再次压缩...）
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### 4.3 FAISS 索引配置
+
+- 索引类型: `IndexIDMap(IndexFlatIP(dimension))`
+- 距离度量: 内积 (Inner Product)
+- 向量维度: 由 Embedding 模型决定（默认 1024 for 本地 llama.cpp embedding）
+- 文件格式: FAISS 原生二进制格式 (.index)
+
+---
+
+## 5. 环境变量与配置
+
+### 5.1 环境变量
 
 | 变量名 | 说明 | 默认值 |
 |--------|------|--------|
-| `OPENMEM_DATA_DIR` | 数据存储目录 | 自动检测 |
-| `OPENMEM_EMBEDDING_MODEL` | Embedding 模型 | default |
-| `OPENMEM_EMBEDDING_API_KEY` | API 密钥 | sk-noop |
-| `OPENMEM_EMBEDDING_BASE_URL` | API 地址 | http://localhost:8080/v1 |
-| `OPENMEM_COMPRESSION_THRESHOLD` | 压缩阈值 | 50 |
-| `OPENMEM_DEDUP_THRESHOLD` | 去重阈值 | 0.92 |
-| `OPENMEM_DEDUP_STRATEGY` | 去重策略 | merge |
+| `OPENMEM_DATA_DIR` | 数据存储目录 | `.open-mem/`（项目级）；`~/.open-mem/data/`（全局回退） |
+| `OPENMEM_VERBOSE` | 启用详细日志 true/false | 继承 `--verbose` CLI 参数 |
+| `OPENMEM_EMBEDDING_MODEL` | Embedding 模型名称 | default（本地模型自动忽略） |
+| `OPENMEM_EMBEDDING_API_KEY` | API 密钥 | 无需 API 密钥（仅用于兼容） |
+| `OPENMEM_EMBEDDING_BASE_URL` | API 地址 | `http://localhost:8080/v1` |
+| `OPENMEM_COMPRESSION_THRESHOLD` | 触发压缩的记忆数量阈值 | 50 |
+| `OPENMEM_DEDUP_THRESHOLD` | 去重相似度阈值 (0-1) | 0.92 |
+| `OPENMEM_DEDUP_STRATEGY` | 去重策略 (merge \| skip) | merge |
 | `OPENMEM_ENABLE_TIME_DECAY` | 启用时间衰减 | false |
-| `OPENMEM_DECAY_ALPHA` | 衰减 α | 0.3 |
-| `OPENMEM_DECAY_BETA` | 衰减 β | 0.02 |
+| `OPENMEM_DECAY_ALPHA` | 时间衰减 α 参数 | 0.3 |
+| `OPENMEM_DECAY_BETA` | 时间衰减 β 参数 | 0.02 |
 
-### 4.2 配置文件（config.yaml）
+### 5.2 配置文件 (config.yaml)
 
 ```yaml
+# 项目级配置（推荐，放在 <project-root>/.open-mem/config.yaml）
+# 或用户级全局配置 ~/.open-mem/config.yaml
 data_dir: ".open-mem"
-embedding:
-  base_url: "http://localhost:8080/v1"
-memory:
-  compression_threshold: 50
-  dedup_threshold: 0.92
-  dedup_strategy: skip
-time_decay:
-  enabled: false
-  alpha: 0.3
-  beta: 0.02
+
+#  -- 以下为可选配置 --
+# embedding:
+#   model: "default"
+#   api_key: "sk-noop"
+#   base_url: "http://localhost:8080/v1"
+# memory:
+#   compression_threshold: 50
+#   dedup_threshold: 0.92
+#   dedup_strategy: skip
+# time_decay:
+#   enabled: false
+#   alpha: 0.3
+#   beta: 0.02
 ```
 
 ---
 
-## 5. AI Agent 分析指引
+## 6. AI Agent 使用指引
 
-1. **记忆存储**：当用户表达需要被记住的内容时，调用 `open-mem add` 存储
-2. **记忆检索**：当用户询问之前讨论过的内容时，调用 `open-mem search` 语义搜索
-3. **知识维护**：定期调用 `open-mem compress` 压缩冗余记忆，`open-mem stats` 查看统计
-4. **故障修复**：Embedding 服务崩溃后调用 `open-mem reindex` 重建 FAISS 索引
+### 6.1 Skill 文件模板
+
+```markdown
+---
+name: open-mem
+description: 通过 open-mem CLI 与本地 FAISS 记忆引擎交互
+version: 2.0.0
+---
+
+# open-mem Skill
+
+## 前置条件
+确保 `open-mem` CLI 已安装（`pip install open-mem`），且环境变量已正确配置。
+
+## 命令映射
+
+### 添加记忆
+- 命令: `open-mem add "<content>" --meta '<metadata_json>' --json`
+- 返回: JSON 格式的成功/失败信息
+
+### 搜索记忆
+- 命令: `open-mem search "<query>" --top-k <top_k> --json`
+- 返回: JSON 格式的记忆列表
+
+### 列出最近记忆
+- 命令: `open-mem list --recent <count> --json`
+
+### 压缩记忆
+- 命令: `open-mem compress --topic "<topic>" --json`
+
+## 使用示例
+当用户说"记住 XXX"时，调用:
+`command("open-mem add 'XXX' --meta '{\"source\":\"chat\"}' --json")`
+
+当用户说"我之前有没有提过 YYY"时，调用:
+`command("open-mem search 'YYY' --top-k 5 --json")`
+```
+
+### 6.2 注册方式
+
+将 SKILL.md 放置于项目目录 `.opencode/skills/open-mem/SKILL.md`（或对应 Agent 的 skill 目录），Agent 启动时会自动加载。也可以通过 `dierdanao init` 自动部署。
+
+### 6.3 分析指引
+
+1. **记忆存储**：当用户表达需要被记住的内容时，调用 `open-mem add` 存储并附带 source 元数据
+2. **记忆检索**：当用户询问之前讨论过的内容时，调用 `open-mem search` 语义搜索（而非关键词匹配）
+3. **知识维护**：定期调用 `open-mem compress` 压缩冗余记忆，`open-mem stats` 查看库状态
+4. **故障修复**：Embedding 服务崩溃后调用 `open-mem reindex` 从 SQLite 重建 FAISS 索引
+5. **溯源查询**：用 `open-mem inspect --id <id>` 查看某条记忆是否来自压缩及其来源链
 
 ---
 
-## 6. 需求清单
+## 7. 需求清单
 
-- **OPENMEM-001**: add 添加记忆成功，返回唯一 memory_id
-- **OPENMEM-002**: search 语义搜索返回相似记忆并按分数排序
-- **OPENMEM-003**: delete 删除现有记忆返回 success，不存在返回 not_found
-- **OPENMEM-004**: update 更新记忆内容
+- **OPENMEM-001**: add 添加记忆 — 对 content Embedding → 写入 FAISS → 写入 SQLite → 返回 memory_id
+- **OPENMEM-002**: search 语义搜索 — Embedding 查询 → FAISS 内积搜索 → 按 faiss_id 从 SQLite 检索完整数据 → 按相似度降序返回
+- **OPENMEM-003**: delete 删除 — 从 FAISS 移除向量 → 从 SQLite 删除行 → 返回 success/not_found
+- **OPENMEM-004**: update 更新 — 移除旧向量 → 新内容 Embedding → 写入 FAISS → 更新 SQLite 原始文本
 - **OPENMEM-005**: list 列出最近记忆
 - **OPENMEM-006**: stats 返回统计信息
-- **OPENMEM-007**: compress 压缩主题下多条记忆，记录 provenance
-- **OPENMEM-008**: compress 跳过 protected 和已压缩的记忆
-- **OPENMEM-009**: deduplicate merge/skip 策略、默认阈值行为
-- **OPENMEM-010**: 去重 skip 策略拒绝重复添加
-- **OPENMEM-011**: decay 时间衰减数学正确性
+- **OPENMEM-007**: compress 压缩 — 分层过滤(protected/compressed/raw) → 质心最近邻选择 → 记录 provenance → 可选删除原始
+- **OPENMEM-008**: compress 跳过 protected（compressible=false）和已压缩（is_compressed=true）记忆
+- **OPENMEM-009**: deduplicate — add 时自动 top-3 相似度检查，merge 策略保留更长版本，skip 策略拒绝添加
+- **OPENMEM-010**: deduplicate skip 策略 — 相似度超阈值时拒绝添加并返回已有 ID；低于阈值正常添加
+- **OPENMEM-011**: decay — `final_score = similarity_score × (1 + α × e^(-β × age))`，越新加权越高
 - **OPENMEM-012**: inspect 查看记忆详细信息及压缩溯源
-- **OPENMEM-013**: reindex 从 SQLite 重建 FAISS 索引
-- **OPENMEM-014**: reindex 后 faiss_id 连续编号
-- **OPENMEM-015**: save/load 索引持久化后可恢复
-- **OPENMEM-016**: 并发写入互斥锁安全
+- **OPENMEM-013**: reindex — 从 SQLite 按 faiss_id 排序重建 FAISS，faiss_id 重映射为连续编号（0,1,2...），更新 SQLite faiss_id 字段，覆盖保存 .index 文件
+- **OPENMEM-014**: reindex faiss_id 重映射后所有记忆可正常搜索
+- **OPENMEM-015**: save/load — FAISS 索引持久化后可恢复，SQLite 可被任何客户端读取
+- **OPENMEM-016**: 并发 — 互斥锁防止并发写入损坏数据
 - **OPENMEM-017**: CLI compress/inspect/reindex 参数正确解析
-- **OPENMEM-018**: JSON 模式输出合法 JSON
-- **OPENMEM-019**: help 列出所有子命令
+- **OPENMEM-018**: `--json` 输出合法 JSON 含 status、memory_id、content、metadata、timestamp
+- **OPENMEM-019**: `--help` 列出所有 10 个子命令
 - **OPENMEM-020**: init 初始化引擎返回维度信息
 
 ---
 
-## 7. 测试映射
+## 8. 测试映射
 
 | 编号 | 测试函数 |
 |------|---------|
@@ -275,13 +407,49 @@ time_decay:
 
 ---
 
-## 8. 验收标准
+## 9. 测试要求
 
-- 所有 CLI 命令可按 SPEC 定义正常执行
+### 9.1 单元测试覆盖
+
+| 测试模块 | 测试内容 | 覆盖率要求 |
+|---------|---------|-----------|
+| `test_crud.py` | add, search, delete, update 的基本功能 | 100% |
+| `test_compression.py` | 自动压缩逻辑，包括分层过滤、质心选择、provenance 记录 | 90% |
+| `test_deduplication.py` | 去重合并，包括 merge 和 skip 两种策略 | 90% |
+| `test_decay.py` | 时间衰减的数学正确性 | 100% |
+| `test_persistence.py` | FAISS 索引和 SQLite 的持久化与恢复 | 100% |
+| `test_cli.py` | 所有 CLI 命令的参数解析与输出格式 | 95% |
+
+### 9.2 集成测试场景
+
+1. **完整生命周期**: 添加 → 搜索 → 更新 → 删除，验证每一步的一致性
+2. **大规模数据**: 添加 10000 条记忆后，搜索性能不下降超过 10%
+3. **多进程安全**: 同时运行两个 open-mem 进程，不出现数据损坏
+4. **跨平台**: 在 macOS、Linux、Windows (WSL2) 上通过全部测试
+
+---
+
+## 10. 交付物清单
+
+| 文件 | 说明 |
+|------|------|
+| `memory_engine.py` | 核心引擎类，封装 FAISS 和 SQLite 的所有操作 |
+| `cli.py` | 命令行接口，基于 typer 实现 |
+| `config.py` | 配置管理，读取环境变量和 config.yaml |
+| `embedding.py` | Embedding 请求封装 |
+| `SKILL.md` | AI Agent Skill 文件模板 |
+| `tests/` | 完整的单元测试和集成测试 |
+| `README.md` | 安装指南、快速开始、CLI 参考 |
+
+---
+
+## 11. 验收标准
+
+以下条件全部满足，视为开发完成：
+
+- 所有 CLI 命令可按 SPEC 定义的格式正常执行
 - FAISS 索引文件可被标准 `faiss.read_index()` 直接读取
 - SQLite 数据库可通过任何 SQLite 客户端查看
-- 单元测试覆盖全部 CRUD（add/search/delete/update）路径
-- 压缩记录 provenance 和 depth，protected 记忆不被压缩
-- 去重 merge/skip 两种策略均正确
-- reindex 从 SQLite 重建后搜索正常，faiss_id 连续
-- 并发写入互斥锁生效，无数据损坏
+- 单元测试覆盖率 ≥ 90%
+- OpenCode / Claude Code Skill 文件可被正确加载并成功调用所有命令
+- 不依赖任何 AI Agent 专有 API，可通过纯 Shell 调用
