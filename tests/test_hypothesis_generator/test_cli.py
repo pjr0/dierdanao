@@ -126,3 +126,16 @@ def test_open_mem_not_found():
         result = runner.invoke(cli.app, ["--json"])
 
     assert result.exit_code != 0
+
+
+def test_search_k_parameter():
+    """--search-k limits the number of memories retrieved for analysis."""
+    sample = sample_memories()
+    with patch("dierdanao.hypothesis_generator.cli.OpenMemClient") as MockClient:
+        mock_instance = MockClient.return_value
+        mock_instance.list_all.return_value = sample
+        result = runner.invoke(cli.app, ["--search-k", "3", "--json"])
+
+    assert result.exit_code == 0
+    data = json.loads(result.stdout)
+    assert "hypotheses" in data

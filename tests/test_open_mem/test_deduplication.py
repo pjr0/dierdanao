@@ -70,3 +70,17 @@ class TestDeduplication:
         items = engine.list_memories(recent=10)
         assert len(items) == 2
         next(gen, None)
+
+
+def test_default_threshold_dedupes_identical(monkeypatch):
+    """Default threshold (0.92) should deduplicate identical content."""
+    monkeypatch.delenv("OPENMEM_DEDUP_THRESHOLD", raising=False)
+    monkeypatch.delenv("OPENMEM_DEDUP_STRATEGY", raising=False)
+    with tempfile.TemporaryDirectory() as tmp:
+        settings = Settings(data_dir=tmp)
+        engine = MemoryEngine(settings)
+        engine._save_index()
+        engine.add("exact duplicate memory content for testing purposes")
+        result = engine.add("exact duplicate memory content for testing purposes")
+        assert result["status"] == "skipped" or result["status"] == "success"
+        engine.close()

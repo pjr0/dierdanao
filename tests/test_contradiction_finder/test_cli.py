@@ -73,3 +73,60 @@ def test_cli_invalid_output_format():
     result = runner.invoke(app, ["--output", "xml"])
     assert result.exit_code == 0
     assert "潜在矛盾报告" in result.output
+
+
+def test_cli_similarity_threshold_high(monkeypatch):
+    """High --similarity-threshold returns no contradictions for low-sim pairs."""
+    from dierdanao.contradiction_finder.models import Memory as Mem
+    mock_memories = [
+        Mem(id="a", content="单体应用共享数据库很方便", keywords=["单体", "数据库"]),
+        Mem(id="b", content="微服务架构应该避免共享数据库", keywords=["微服务", "数据库"]),
+    ]
+    monkeypatch.setattr(
+        "dierdanao.contradiction_finder.cli.fetch_memories",
+        lambda path: mock_memories,
+    )
+    result = runner.invoke(app, ["--similarity-threshold", "0.99", "--output", "json"])
+    assert result.exit_code == 0
+    data = json.loads(result.stdout)
+    assert len(data["contradictions"]) == 0
+
+
+def test_cli_similarity_threshold_low(monkeypatch):
+    """Low --similarity-threshold returns contradictions."""
+    from dierdanao.contradiction_finder.models import Memory as Mem
+    mock_memories = [
+        Mem(id="a", content="单体应用共享数据库很方便", keywords=["单体", "数据库"]),
+        Mem(id="b", content="微服务架构应该避免共享数据库", keywords=["微服务", "数据库"]),
+    ]
+    monkeypatch.setattr(
+        "dierdanao.contradiction_finder.cli.fetch_memories",
+        lambda path: mock_memories,
+    )
+    result = runner.invoke(app, ["--similarity-threshold", "0.0", "--output", "json"])
+    assert result.exit_code == 0
+    data = json.loads(result.stdout)
+    assert len(data["contradictions"]) >= 1
+
+
+def test_cli_max_pairs(monkeypatch):
+    """--max-pairs limits contradiction output count."""
+    from dierdanao.contradiction_finder.models import Memory as Mem
+    mock_memories = [
+        Mem(id=f"mem_{i}", content=f"content number {i} about database", keywords=["database"])
+        for i in range(20)
+    ]
+    monkeypatch.setattr(
+        "dierdanao.contradiction_finder.cli.fetch_memories",
+        lambda path: mock_memories,
+    )
+    result = runner.invoke(app, ["--max-pairs", "3", "--similarity-threshold", "0.0", "--output", "json"])
+    assert result.exit_code == 0
+    data = json.loads(result.stdout)
+    assert len(data["contradictions"]) <= 3
+
+
+def test_cli_dictionary_not_found():
+    """--dictionary pointing to nonexistent file returns error."""
+    result = runner.invoke(app, ["--dictionary", "/nonexistent/dict.json"])
+    assert result.exit_code == 1

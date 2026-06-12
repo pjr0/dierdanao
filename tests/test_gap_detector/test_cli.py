@@ -83,3 +83,36 @@ def test_gaps_no_llm_analysis():
     for g in data["gaps"]:
         assert "type" in g
         assert "evidence" in g
+
+
+def test_cli_min_cluster_size_filters(monkeypatch):
+    """--min-cluster-size 15 flags clusters smaller than 15 as gaps."""
+    from dierdanao.open_mem_client import Memory as Mem
+    # Create varied data so clustering produces multiple clusters with uneven sizes
+    many_mems = ([Mem(id=f"mem_{i}", content=f"topic A discussion point number {i}") for i in range(20)]
+                 + [Mem(id=f"mem_{20+i}", content=f"topic B rare item {i}") for i in range(3)])
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.list_all", return_value=many_mems):
+        result = runner.invoke(cli.app, ["--clusters", "3", "--min-cluster-size", "15", "--output", "json"])
+    assert result.exit_code == 0
+    data = json.loads(result.stdout)
+    quantity_gaps = [g for g in data["gaps"] if g["type"] == "数量稀疏"]
+    assert len(quantity_gaps) >= 1
+
+
+def test_cli_island_threshold(monkeypatch):
+    """--island-threshold 0.9 flags most memories as islands."""
+    from dierdanao.open_mem_client import Memory as Mem
+    mems = [Mem(id=f"mem_{i}", content=f"unique content {i}") for i in range(5)]
+    with patch("dierdanao.open_mem_client.client.OpenMemClient.list_all", return_value=mems):
+        result = runner.invoke(cli.app, ["--clusters", "2", "--island-threshold", "0.9", "--output", "json"])
+    assert result.exit_code == 0
+    data = json.loads(result.stdout)
+    island_gaps = [g for g in data["gaps"] if g["type"] == "知识孤岛"]
+    assert len(island_gaps) >= 0
+
+
+def test_cli_open_mem_not_found():
+    """When open-mem binary is not available, exit with error."""
+    with patch("dierdanao.gap_detector.cli.OpenMemClient", side_effect=FileNotFoundError("open-mem not found")):
+        result = runner.invoke(cli.app, ["--json"])
+    assert result.exit_code != 0

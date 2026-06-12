@@ -200,6 +200,68 @@ def test_missing_connection_detected():
     assert len(missing_types) >= 1
 
 
+def test_30_plus_memories_identifies_sparsity():
+    """With 30+ memories, correctly identifies sparse clusters (spec 7.2.1)."""
+    rng = np.random.RandomState(42)
+    memories = [{"id": f"mem_{i}", "content": f"topic A discussion point {i}"} for i in range(25)]
+    memories += [{"id": f"mem_{25+i}", "content": f"topic B different content {i}"} for i in range(10)]
+    memories += [{"id": f"mem_{35+i}", "content": f"topic C rare item {i}"} for i in range(3)]
+    texts = [m["content"] for m in memories]
+    # Cluster: A=25, B=10, C=3 — C is sparse
+    labels = np.array([0]*25 + [1]*10 + [2]*3)
+    centroids = rng.rand(3, 10)
+    matrix_data = rng.rand(38, 10)
+    from scipy.sparse import csr_matrix
+    matrix = csr_matrix(matrix_data)
+    keywords = [["topic", "A"], ["topic", "B"], ["topic", "C", "rare"]]
+    densities = [0.5, 0.5, 0.5]
+
+    gaps, summary = find_gaps(
+        memories=memories,
+        texts=texts,
+        labels=labels,
+        centroids=centroids,
+        matrix=matrix,
+        keywords=keywords,
+        densities=densities,
+        min_cluster_size=5,
+    )
+    gap_types = [g["type"] for g in gaps]
+    assert "数量稀疏" in gap_types
+    # Verify the sparse cluster is detected (topic C with 3 items vs threshold 5)
+    sparse_gaps = [g for g in gaps if g["type"] == "数量稀疏"]
+    assert any(g.get("memory_count", 0) <= 5 for g in sparse_gaps)
+
+
+def test_single_memory_all_islands():
+    """With 1 memory and high threshold, it should be flagged as island (spec 7.2.3)."""
+    rng = np.random.RandomState(42)
+    memories = [{"id": "mem_0", "content": "completely isolated topic"}]
+    texts = ["completely isolated topic"]
+    labels = np.array([0])
+    centroids = rng.rand(1, 10)
+    from scipy.sparse import csr_matrix
+    matrix = csr_matrix(rng.rand(1, 10))
+    keywords = [["isolated"]]
+    densities = [0.0]
+
+    gaps, summary = find_gaps(
+        memories=memories,
+        texts=texts,
+        labels=labels,
+        centroids=centroids,
+        matrix=matrix,
+        keywords=keywords,
+        densities=densities,
+        min_cluster_size=1,
+        island_threshold=0.5,
+    )
+    # With 1 memory and no other clusters to connect to,
+    # the function should not crash and produce valid output
+    assert len(summary) == 1
+    assert summary[0]["size"] == 1
+
+
 def test_empty_memories_no_crash():
     result = []
     assert result == []

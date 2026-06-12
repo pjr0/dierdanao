@@ -213,3 +213,19 @@ def test_auto_select_topic_selects_largest_cluster(monkeypatch):
     topic, memories = auto_select_topic("open-mem", min_count=2)
     assert topic is not None
     assert len(memories) >= 2
+
+
+def test_auto_select_topic_insufficient(monkeypatch):
+    """Auto mode returns None topic when all clusters are below min_count."""
+    monkeypatch.setattr(
+        "dierdanao.open_mem_client.client.OpenMemClient.list_memories",
+        lambda self, recent=10: [
+            _mr(id="mem_001", content="microservices architecture", created_at="2026-05-15T12:00:00Z"),
+            _mr(id="mem_002", content="kubernetes containers", created_at="2026-05-14T09:00:00Z"),
+            _mr(id="mem_003", content="python programming", created_at="2026-05-13T09:00:00Z"),
+        ],
+    )
+    topic, memories = auto_select_topic("open-mem", min_count=10)
+    assert topic is None
+    # Function returns the memories even if insufficient
+    assert len(memories) == 3
