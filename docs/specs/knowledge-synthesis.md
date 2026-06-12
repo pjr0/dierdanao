@@ -74,6 +74,7 @@ knowledge-synthesis [OPTIONS]
 | `--search-k` | int | 搜索时返回的最大记忆数 | 30 |
 | `--output` | str | 输出格式：json 或 markdown | json |
 | `--open-mem-path` | str | open-mem 可执行文件路径 | open-mem |
+| `--json` | flag | 强制 JSON 输出 | False |
 
 ### 3.3 输出格式
 
