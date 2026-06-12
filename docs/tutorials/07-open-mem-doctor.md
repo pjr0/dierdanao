@@ -1,64 +1,42 @@
 # 用例 7：健康诊断
 
-> 14 项检查，一键了解 dierdanao 的安装和运行状态。
+> 让 AI 给 dierdanao 做一次全身检查。
 
 ## 场景
 
-安装了 dierdanao，但不确定一切是否正常——Embedding 服务通不通？数据目录有没有权限问题？FAISS 索引是否完整？open-mem-doctor 帮你逐项排查。
+你刚装完 dierdanao，或者某天 open-mem 搜索没反应了——你想知道系统到底哪里出了问题。
 
-## 步骤
+## 对话
 
-```bash
-# 全部 14 项检查
-open-mem-doctor --output json
+**你**：诊断我的记忆引擎
+
+**AI**：**14 项检查全部通过，整体状态：HEALTHY。**
+
+| 检查项 | 状态 |
+|--------|------|
+| C01 open-mem CLI 可用 | PASS |
+| C02 数据目录可读 | PASS |
+| C03 FAISS 索引完整 | PASS |
+| C08 Embedding 服务连通 | PASS |
+| S01-S05 所有技能 | PASS |
+
+运行正常。
+```
+> open-mem-doctor --output json
 ```
 
-输出示例：
+---
 
-```json
-{
-  "overall_status": "HEALTHY",
-  "summary": {
-    "total": 14,
-    "passed": 14,
-    "warned": 0,
-    "failed": 0
-  },
-  "checks": [
-    {"id": "C01", "name": "open-mem CLI availability", "status": "PASS"},
-    {"id": "C02", "name": "Data directory readability", "status": "PASS"},
-    {"id": "C03", "name": "FAISS index integrity", "status": "PASS"},
-    {"id": "C04", "name": "SQLite database integrity", "status": "PASS"},
-    {"id": "C08", "name": "Embedding service connectivity", "status": "PASS"},
-    {"id": "S01", "name": "Skill: Contradiction Finder", "status": "PASS"},
-    {"id": "S02", "name": "Skill: Gap Detector", "status": "PASS"}
-  ]
-}
+**你**：只检查 C01 和 C03 两项
+
+**AI**：C01 PASS，C03 PASS。
+```
+> open-mem-doctor --checks C01,C03 --output json
 ```
 
-### 只运行特定检查
+## AI 在背后做了什么
 
-```bash
-# 只运行指定 ID 的检查
-open-mem-doctor --checks C01,C02,C08 --output markdown
-
-# 只检查技能
-open-mem-doctor --checks S01,S02,S03,S04,S05 --output json
-```
-
-### 检查项说明
-
-| 类别 | 编号 | 检查内容 |
-|------|------|----------|
-| 核心 (core) | C01-C02 | CLI 可用性、数据目录可读性 |
-| 引擎 (engine) | C03-C05 | FAISS 索引完整性、SQLite 完整性、FAISS-SQLite 一致性 |
-| 健康 (health) | C06-C09 | 记忆数量、磁盘空间、Embedding 连通、最近操作 |
-| 技能 (skills) | S01-S05 | contradiction-finder、gap-detector、hypothesis-generator、knowledge-linker、knowledge-synthesis |
-
-## AI Agent 对话示例
-
-```
-用户："安装完了，帮我验证一下有没有问题"
-AI → open-mem-doctor --output json
-→ "14 项检查全部通过，overall_status: HEALTHY。系统运行正常。"
-```
+| 你说 | AI 执行 |
+|------|---------|
+| "诊断我的记忆引擎" | `open-mem-doctor --output json` |
+| "只检查 C01,C03" | `open-mem-doctor --checks C01,C03 --output json` |
