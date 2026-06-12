@@ -47,11 +47,6 @@ rm -rf /tmp/dierdanao-install
 git clone https://gitee.com/pjr0/dierdanao.git /tmp/dierdanao-install
 ```
 
-git clone 失败时，尝试 GitHub 镜像：
-```bash
-git clone https://github.com/pjr0/dierdanao.git /tmp/dierdanao-install
-```
-
 ```bash
 # 3. 进入目录并执行安装脚本
 cd /tmp/dierdanao-install && bash install.sh
@@ -138,7 +133,7 @@ rm -rf /tmp/dierdanao-install
 
 | 症状 | 可能原因 | 行动 |
 |------|---------|------|
-| `git clone` 失败（网络错误） | Gitee 不可达 | 尝试 GitHub 镜像：`git clone https://github.com/pjr0/dierdanao.git /tmp/dierdanao-install` |
+| `git clone` 失败（网络错误） | Gitee 不可达 | 检查网络连接，稍后重试 |
 | `git clone` 失败（已存在） | 上次安装残留 | `rm -rf /tmp/dierdanao-install` 后重试 |
 | `pip install` 失败（权限） | 用户 pip 需要特殊权限 | 尝试 `pip install --user -e .`，或提示用户加 `sudo` |
 | `pip install` 失败（Python 版本） | Python < 3.10 | 检查 `python3 --version`，提示用户安装 Python >= 3.10 |

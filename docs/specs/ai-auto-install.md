@@ -7,7 +7,7 @@ last_updated: 2026-06-13
 
 # AI Agent 自主安装
 
-核心定位：让用户在 GitHub/Gitee 上看到项目后，只需复制一个链接给 AI Agent，AI 即可自主完成从环境探测到验证的全过程安装。零手动命令。
+核心定位：让用户在 Gitee 上看到项目后，只需复制一个链接给 AI Agent，AI 即可自主完成从环境探测到验证的全过程安装。零手动命令。
 
 ## 1. 项目概述
 
@@ -33,7 +33,6 @@ last_updated: 2026-06-13
 | 决策 | 选择 | 理由 |
 |------|------|------|
 | 提示词载体 | 独立 `AI-INSTALL.md` 文件 | 比 README 内嵌更完整；raw URL 可直接喂给 AI |
-| 仓库地址 | Gitee 主站 + GitHub 镜像备选 | 优先 Gitee 用户体验，GitHub 做 fallback |
 | install.sh 角色 | 轻量：环境检查 + pip install | 不承担交互和技能部署，保持 shell 简单稳健 |
 | AI 交互模式 | 确认关键配置后自动执行 | 不打扰用户，但关键决策点需用户知情 |
 
@@ -85,7 +84,7 @@ AI Agent 询问 Embedding 服务地址。用户不回答时默认 `http://localh
 git clone https://gitee.com/pjr0/dierdanao.git /tmp/dierdanao-install
 ```
 
-失败时尝试 GitHub 镜像 `https://github.com/pjr0/dierdanao.git`。`/tmp/dierdanao-install` 已存在时先 `rm -rf`。
+失败时提示用户检查网络连接，稍后重试。`/tmp/dierdanao-install` 已存在时先 `rm -rf`。
 
 #### AIINSTALL-005: Phase 1 — install.sh 结构化输出解析
 
@@ -132,7 +131,7 @@ AI-INSTALL.md 内置包含以下异常映射：
 
 | 症状 | 可能原因 | AI 行动 |
 |------|---------|---------|
-| git clone 网络错误 | Gitee 不可达 | 尝试 GitHub 镜像 |
+| git clone 网络错误 | Gitee 不可达 | 提示用户检查网络，稍后重试 |
 | git clone 目录已存在 | 上次残留 | `rm -rf` 重试 |
 | pip install 权限错误 | 用户 pip 配置 | 尝试 `--user` 或建议 sudo |
 | pip install Python 版本 | < 3.10 | 提示升级 |
