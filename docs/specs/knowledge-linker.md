@@ -173,11 +173,11 @@ knowledge-linker <content> [OPTIONS]
 
 ## 9. 交付物清单
 
-| 文件 | 说明 |
-|------|------|
-| `knowledge_linker/cli.py` | CLI 入口，typer 实现 |
-| `SKILL.md` | 内嵌完整分析指引的 AI Agent Skill 文件 |
-| `tests/` | 单元测试与集成测试 |
+| 文件 | 项目路径 | 说明 |
+|------|---------|------|
+| `knowledge_linker/cli.py` | `src/dierdanao/knowledge_linker/cli.py` | CLI 入口，typer 实现 |
+| `SKILL.md` | `src/dierdanao/skills/knowledge-linker/SKILL.md` | 内嵌完整分析指引的 AI Agent Skill 文件 |
+| `tests/` | `tests/test_knowledge_linker/` | 单元测试与集成测试 |
 
 ---
 

@@ -233,13 +233,13 @@ open-mem-doctor [OPTIONS]
 
 ## 9. 交付物清单
 
-| 文件 | 说明 |
-|------|------|
-| `open_mem_doctor/cli.py` | CLI 入口，typer 实现，包含 C01-C09 + S01-S05 |
-| `open_mem_doctor/checks.py` | 各项健康检查的实现（含通用 check_skill_health 函数） |
-| `open_mem_doctor/models.py` | 检查结果数据类 |
-| `SKILL.md` | AI Agent Skill 文件 |
-| `tests/` | 单元测试与集成测试 |
+| 文件 | 项目路径 | 说明 |
+|------|---------|------|
+| `open_mem_doctor/cli.py` | `src/dierdanao/open_mem_doctor/cli.py` | CLI 入口，typer 实现，包含 C01-C09 + S01-S05 |
+| `open_mem_doctor/checks.py` | `src/dierdanao/open_mem_doctor/checks.py` | 各项健康检查的实现（含通用 check_skill_health 函数） |
+| `open_mem_doctor/models.py` | `src/dierdanao/open_mem_doctor/models.py` | 检查结果数据类 |
+| `SKILL.md` | `src/dierdanao/skills/open-mem-doctor/SKILL.md` | AI Agent Skill 文件 |
+| `tests/` | `tests/test_open_mem_doctor/` | 单元测试与集成测试 |
 
 ---
 

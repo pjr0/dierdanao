@@ -206,13 +206,13 @@ gap-detector [OPTIONS]
 
 ## 9. 交付物清单
 
-| 文件 | 说明 |
-|------|------|
-| `gap_detector/cli.py` | CLI 入口，typer 实现 |
-| `gap_detector/clustering.py` | TF-IDF + KMeans 聚类逻辑 |
-| `gap_detector/gap_finder.py` | 空白检测规则（稀疏、孤岛、低密度） |
-| `SKILL.md` | AI Agent Skill 文件 |
-| `tests/` | 单元测试与集成测试 |
+| 文件 | 项目路径 | 说明 |
+|------|---------|------|
+| `gap_detector/cli.py` | `src/dierdanao/gap_detector/cli.py` | CLI 入口，typer 实现 |
+| `gap_detector/clustering.py` | `src/dierdanao/gap_detector/clustering.py` | TF-IDF + KMeans 聚类逻辑 |
+| `gap_detector/gap_finder.py` | `src/dierdanao/gap_detector/gap_finder.py` | 空白检测规则（稀疏、孤岛、低密度） |
+| `SKILL.md` | `src/dierdanao/skills/gap-detector/SKILL.md` | AI Agent Skill 文件 |
+| `tests/` | `tests/test_gap_detector/` | 单元测试与集成测试 |
 
 ---
 

@@ -212,14 +212,14 @@ contradiction-finder [OPTIONS]
 
 ## 9. 交付物清单
 
-| 文件 | 说明 |
-|------|------|
-| `contradiction_finder/cli.py` | CLI 入口，typer 实现 |
-| `contradiction_finder/contradiction.py` | 矛盾检测核心逻辑（相似度矩阵、证据收集） |
-| `contradiction_finder/dictionary.py` | 内建对立词库管理 |
-| `contradiction_finder/models.py` | 数据模型（Memory, Contradiction, Evidence） |
-| `SKILL.md` | AI Agent Skill 文件 |
-| `tests/` | 单元测试与集成测试 |
+| 文件 | 项目路径 | 说明 |
+|------|---------|------|
+| `contradiction_finder/cli.py` | `src/dierdanao/contradiction_finder/cli.py` | CLI 入口，typer 实现 |
+| `contradiction_finder/contradiction.py` | `src/dierdanao/contradiction_finder/contradiction.py` | 矛盾检测核心逻辑（相似度矩阵、证据收集） |
+| `contradiction_finder/dictionary.py` | `src/dierdanao/contradiction_finder/dictionary.py` | 内建对立词库管理 |
+| `contradiction_finder/models.py` | `src/dierdanao/contradiction_finder/models.py` | 数据模型（Memory, Contradiction, Evidence） |
+| `SKILL.md` | `src/dierdanao/skills/contradiction-finder/SKILL.md` | AI Agent Skill 文件 |
+| `tests/` | `tests/test_contradiction_finder/` | 单元测试与集成测试 |
 
 ---
 

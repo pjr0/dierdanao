@@ -205,12 +205,12 @@ knowledge-synthesis [OPTIONS]
 
 ## 9. 交付物清单
 
-| 文件 | 说明 |
-|------|------|
-| `knowledge_synthesis/cli.py` | CLI 入口，typer 实现 |
-| `knowledge_synthesis/synthesis.py` | 搜索聚合、去重检测、自动主题选择逻辑 |
-| `SKILL.md` | AI Agent Skill 文件 |
-| `tests/` | 单元测试与集成测试 |
+| 文件 | 项目路径 | 说明 |
+|------|---------|------|
+| `knowledge_synthesis/cli.py` | `src/dierdanao/knowledge_synthesis/cli.py` | CLI 入口，typer 实现 |
+| `knowledge_synthesis/synthesis.py` | `src/dierdanao/knowledge_synthesis/synthesis.py` | 搜索聚合、去重检测、自动主题选择逻辑 |
+| `SKILL.md` | `src/dierdanao/skills/knowledge-synthesis/SKILL.md` | AI Agent Skill 文件 |
+| `tests/` | `tests/test_knowledge_synthesis/` | 单元测试与集成测试 |
 
 ---
 
