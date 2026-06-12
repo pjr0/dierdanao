@@ -1,0 +1,75 @@
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+from dierdanao.contradiction_finder.cli import app, _output_json, _output_markdown
+from dierdanao.contradiction_finder.models import Contradiction, Evidence, Memory
+
+runner = CliRunner()
+
+
+def test_cli_help():
+    result = runner.invoke(app, ["--help"])
+    assert result.exit_code == 0
+    assert "similarity-threshold" in result.output
+
+
+def test_cli_open_mem_not_found():
+    result = runner.invoke(
+        app, ["--open-mem-path", "/nonexistent/open-mem"]
+    )
+    assert result.exit_code == 1
+    assert "Error" in result.output
+
+
+def test_output_json_format(monkeypatch):
+    mem_a = Memory(id="a", content="单体数据库很方便", keywords=["单体", "数据库"])
+    mem_b = Memory(id="b", content="微服务架构应该避免共享数据库", keywords=["微服务", "共享数据库"])
+    c = Contradiction(
+        memory_a=mem_a,
+        memory_b=mem_b,
+        similarity=0.83,
+        evidence=[Evidence(type="对立关键词", detail="test")],
+    )
+    result = _output_json([c], 2, 0.75, "2026-05-15T16:00:00Z")
+    data = json.loads(result)
+    assert data["total_memories"] == 2
+    assert len(data["contradictions"]) == 1
+    assert data["contradictions"][0]["similarity"] == 0.83
+    assert data["contradictions"][0]["evidence"][0]["type"] == "对立关键词"
+
+
+def test_output_json_empty():
+    result = _output_json([], 0, 0.75, "2026-05-15T16:00:00Z")
+    data = json.loads(result)
+    assert data["contradictions"] == []
+
+
+def test_output_markdown_with_contradictions():
+    mem_a = Memory(id="a", content="单体应用共享数据库，跨表 JOIN 很方便", keywords=["单体"])
+    mem_b = Memory(id="b", content="微服务架构应该避免共享数据库", keywords=["微服务"])
+    c = Contradiction(
+        memory_a=mem_a,
+        memory_b=mem_b,
+        similarity=0.83,
+        evidence=[Evidence(type="对立关键词", detail="共享数据库被肯定 vs 被否定")],
+    )
+    result = _output_markdown([c], 2, 0.75, "2026-05-15T16:00:00Z")
+    assert "潜在矛盾报告" in result
+    assert "0.83" in result
+    assert "对立关键词" in result
+
+
+def test_output_markdown_empty():
+    result = _output_markdown([], 0, 0.75, "2026-05-15T16:00:00Z")
+    assert "未发现潜在矛盾" in result
+
+
+def test_cli_invalid_output_format():
+    result = runner.invoke(app, ["--output", "xml"])
+    assert result.exit_code == 0
+    assert "潜在矛盾报告" in result.output
