@@ -9,6 +9,12 @@ app = typer.Typer(
     help="Second Brain — memory engine ecosystem management",
 )
 
+
+@app.callback()
+def main():
+    """Second Brain — memory engine ecosystem management"""
+    pass
+
 TOOL_PATHS = {
     "opencode": {
         "project": ".opencode/skills",
@@ -62,7 +68,7 @@ def _deploy_all(dest_dir: Path, force: bool) -> dict[str, str]:
     return results
 
 
-@app.command()
+@app.command(name="init")
 def init(
     global_install: bool = typer.Option(
         False, "--global", help="Install to global skill directories"
