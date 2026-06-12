@@ -395,3 +395,20 @@ LICENSE MIT 许可证
 · 在 macOS / Linux / Windows WSL2 上通过全部集成测试
 · OpenCode Skill 文件可被 OpenCode 正确加载并成功调用所有命令
 · 不依赖任何 OpenCode 专有 API，可通过纯 Shell 调用
+
+---
+> **测试覆盖差距（2026-06-12 审核）**
+>
+> 以下为当前测试未覆盖的重要边界场景，建议优先补充：
+>
+> | 优先级 | 缺口 | 说明 |
+> |--------|------|------|
+> | P0 | `reindex` 命令零测试覆盖 | 引擎层 + CLI 层均无测试。spec 3.1.5 定义的核心修复功能 |
+> | P0 | `test_persistence.py` 缺失 | spec 8.1 明确列出，FAISS 损坏恢复、SQLite 恢复均未测 |
+> | P1 | CLI: `compress`, `inspect`, `reindex` 无 CLI 测试 | 只在引擎层有测试，未验证 CLI 参数解析和输出格式 |
+> | P1 | CLI: `--verbose`, `--config` 参数未测试 | 这两个通用参数在所有命令上均无测试 |
+> | P2 | 集成测试（spec 8.2）全部缺失 | 生命周期、大规模数据、多进程安全 |
+> | P2 | 压缩质心选择正确性未验证 | 未验证选中条目是否是质心最近邻 |
+> | P2 | 去重默认阈值 0.92 未在测试中使用 | 所有测试使用自定义阈值 |
+> | P2 | 阈值 `OPENMEM_COMPRESSION_THRESHOLD` 未测试 | 不同阈值行为未验证 |
+>

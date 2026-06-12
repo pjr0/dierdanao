@@ -200,3 +200,11 @@ README.md 安装、用法、示例
 · 无任何网络请求发生（除调用本地 open-mem 子进程外）。
 · 当 open-mem 未安装或出错时，输出人类可读的错误信息。
 · 在 macOS / Linux / Windows WSL2 上通过全部测试。
+
+---
+> **测试覆盖差距（2026-06-12 审核）**
+>
+> | 优先级 | 缺口 | 说明 |
+> |--------|------|------|
+> | P2 | open-mem 不可用（binary not found → 错误退出） | 只测了通用 RuntimeError，未测 binary not found 路径 |
+>

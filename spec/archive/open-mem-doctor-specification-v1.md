@@ -299,3 +299,15 @@ README.md 安装、用法、示例
 · --output markdown 生成可读表格。
 · 无任何网络请求发生（除 C08 Embedding 连通性检查外）。
 · 在 macOS / Linux / Windows WSL2 上通过全部测试。
+
+---
+> **测试覆盖差距（2026-06-12 审核）**
+>
+> | 优先级 | 缺口 | 说明 |
+> |--------|------|------|
+> | P0 | spec 7.2.11: Skill 版本不匹配 → WARN | 原测试随 `pkg_name` 参数移除而删除，无等价替换 |
+> | P1 | spec 7.2.5: 空库时 C06 返回 INFO | 无记忆时的正常报告未验证 |
+> | P1 | CLI: `--verbose`, `--open-mem-path`, `--data-dir` 参数 | 未在 CLI 入口层测试 |
+> | P2 | Markdown 输出完整格式验证 | 现有测试仅验证表格存在，未验证完整结构 |
+> | P2 | C08 Embedding 服务异常场景 | 仅测了 requests 不可用，未测网络错误、非 200 响应 |
+>

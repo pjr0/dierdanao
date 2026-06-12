@@ -243,3 +243,13 @@ README.md 安装、用法、示例
 · 无任何网络请求。
 · 错误场景（open-mem 不可用、空库）有明确提示。
 · 在 macOS / Linux / Windows WSL2 上通过全部测试。
+
+---
+> **测试覆盖差距（2026-06-12 审核）**
+>
+> | 优先级 | 缺口 | 说明 |
+> |--------|------|------|
+> | P2 | `--similarity-threshold` 未在 CLI 层测试 | 只在函数层 `test_scan_similarity_threshold_filters` 测试 |
+> | P2 | `--dictionary` 未在 CLI 层测试 | 只在函数层测试 |
+> | P2 | `--max-pairs` 未在 CLI 层测试 | 只在函数层 `test_scan_max_pairs` 测试 |
+>
