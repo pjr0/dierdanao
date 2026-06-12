@@ -64,7 +64,6 @@ dierdanao init       # 部署 AI Agent 技能
 ---
 
 ## 使用场景
-
 | 场景 | 推荐工具 | 教程 |
 |------|---------|------|
 | 构建个人知识库，随时检索 | `open-mem` | [教程](docs/tutorials/01-personal-knowledge-base.md) |
