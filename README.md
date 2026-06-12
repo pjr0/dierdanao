@@ -96,6 +96,21 @@ embedding:
 
 ---
 
+## 卸载
+
+```bash
+# 移除所有 AI 工具的 skill 文件
+dierdanao uninstall
+
+# 移除 skill 的同时删除记忆数据
+dierdanao uninstall --purge-data
+
+# 完全移除（skill + 数据 + pip 卸载提示）
+dierdanao uninstall --all
+```
+
+---
+
 ## 许可证
 
 MIT © 2026 pjr0
