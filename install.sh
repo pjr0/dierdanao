@@ -17,17 +17,27 @@ PY_VER=$($PYTHON -c 'import sys; print(f"{sys.version_info.major}.{sys.version_i
 PY_MAJOR=$($PYTHON -c 'import sys; print(sys.version_info.major)')
 PY_MINOR=$($PYTHON -c 'import sys; print(sys.version_info.minor)')
 
+echo "[CHECK] Python version: $PY_VER"
 if [ "$PY_MAJOR" -lt 3 ] || { [ "$PY_MAJOR" -eq 3 ] && [ "$PY_MINOR" -lt 10 ]; }; then
     echo "[FAIL] Python >= 3.10 required (found $PY_VER)"
     exit 1
 fi
-echo "[PASS] Python $PY_VER"
+echo "[PASS] Python >= 3.10"
 
 # 2) Install package
 echo ""
 echo "[STEP] Installing dierdanao..."
-$PYTHON -m pip install -e . 2>&1 | tail -3
-echo "[PASS] dierdanao installed"
+PIP_LOG=$(mktemp)
+if $PYTHON -m pip install -e . >"$PIP_LOG" 2>&1; then
+    tail -3 "$PIP_LOG"
+    echo "[PASS] dierdanao installed"
+else
+    echo "[FAIL] pip install failed. Last 20 lines:"
+    tail -20 "$PIP_LOG"
+    rm -f "$PIP_LOG"
+    exit 1
+fi
+rm -f "$PIP_LOG"
 
 # 3) Check Embedding API config
 echo ""
@@ -36,31 +46,34 @@ EMBED_KEY="${OPENMEM_EMBEDDING_API_KEY:-}"
 
 if [ -z "$EMBED_URL" ]; then
     echo "[WARN] OPENMEM_EMBEDDING_BASE_URL is not set"
-    echo "       Create a .env file or set environment variable:"
+    echo "       Set it via environment variable or .env file:"
     echo "       export OPENMEM_EMBEDDING_BASE_URL=http://localhost:8080/v1"
     echo "       export OPENMEM_EMBEDDING_API_KEY=sk-your-key"
 else
-    echo "[INFO] Embedding API: $EMBED_URL"
+    echo "[CHECK] Embedding API: $EMBED_URL"
 
     # 4) Initialize engine if possible
     echo ""
     echo "[STEP] Initializing memory engine..."
-    if open-mem init --json 2>/dev/null; then
+    INIT_LOG=$(mktemp)
+    if open-mem init --json >"$INIT_LOG" 2>&1; then
         echo "[PASS] Memory engine initialized"
     else
-        echo "[WARN] Memory engine init failed — you may need to configure it manually"
+        echo "[WARN] Memory engine init failed — Embedding service may not be reachable"
+        echo "       Check: curl ${EMBED_URL}/models"
+        echo "       Last output:"
+        tail -5 "$INIT_LOG"
     fi
+    rm -f "$INIT_LOG"
 fi
 
 # 5) Done
 echo ""
 echo "=========================================="
-echo "  Installation complete!"
+echo "  [PASS] Installation complete!"
 echo "=========================================="
 echo ""
-echo "Next steps:"
-echo "  1. Ask your AI agent: \"帮我安装 dierdanao 插件\""
-echo "     Or manually run: dierdanao init"
-echo "  2. Configure Embedding API in .env or environment variables"
-echo "  3. Verify: open-mem-doctor --output json"
+echo "Next steps (your AI agent should handle these):"
+echo "  1. Deploy skills:    dierdanao init"
+echo "  2. Verify install:   open-mem-doctor --output json"
 echo ""

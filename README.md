@@ -25,17 +25,15 @@ dierdanao 给它装上了"记忆硬盘"：
 
 ### AI 自主安装（推荐）
 
-将以下提示词直接粘贴给你的 AI 助手：
+将以下链接复制给你的 AI Agent（Claude Code / OpenCode / Pi），它就能自动完成全部安装：
 
 ```
-请帮我完成这个安装：
-1. `git clone https://gitee.com/pjr0/dierdanao.git && cd dierdanao`
-2. `bash install.sh`
-3. `dierdanao init` —— 把技能部署到你自己的 skill 目录（如果你是 Claude Code 就部署到 `.claude/skills/`，OpenCode 就 `.opencode/skills/`，Pi 就 `.pi/skills/`）
-4. `open-mem-doctor --output json` —— 验证安装是否成功
+https://gitee.com/pjr0/dierdanao/raw/main/AI-INSTALL.md
 ```
 
-注意：如果第 2 步遇到权限错误，尝试加 sudo。
+如果你的网络无法访问 Gitee，也可以复制仓库中的 `AI-INSTALL.md` 文件内容直接粘贴给 AI。
+
+> 注意：AI 需要能访问 gitee.com 来 git clone 仓库。如果网络受限，请先手动下载仓库再让 AI 安装。
 
 ### 手动安装
 
