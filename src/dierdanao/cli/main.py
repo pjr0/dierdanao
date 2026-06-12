@@ -1,5 +1,4 @@
 import shutil
-import sys
 from pathlib import Path
 
 import typer
@@ -18,15 +17,15 @@ def main():
 TOOL_PATHS = {
     "opencode": {
         "project": ".opencode/skills",
-        "global": Path.home() / ".config" / "opencode" / "skills",
+        "global": lambda: Path.home() / ".config" / "opencode" / "skills",
     },
     "claude-code": {
         "project": ".claude/skills",
-        "global": Path.home() / ".claude" / "skills",
+        "global": lambda: Path.home() / ".claude" / "skills",
     },
     "pi": {
         "project": ".pi/skills",
-        "global": Path.home() / ".pi" / "agent" / "skills",
+        "global": lambda: Path.home() / ".pi" / "agent" / "skills",
     },
 }
 
@@ -89,7 +88,7 @@ def init(
             raise typer.Exit(code=1)
 
         if global_install:
-            dest = TOOL_PATHS[t]["global"]
+            dest = TOOL_PATHS[t]["global"]()
         else:
             dest = Path.cwd() / TOOL_PATHS[t]["project"]
 
@@ -131,7 +130,7 @@ def uninstall(
             raise typer.Exit(code=1)
 
         if global_install or all_remove:
-            dest = TOOL_PATHS[t]["global"]
+            dest = TOOL_PATHS[t]["global"]()
         else:
             dest = Path.cwd() / TOOL_PATHS[t]["project"]
 
