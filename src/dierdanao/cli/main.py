@@ -1,0 +1,105 @@
+import shutil
+import sys
+from pathlib import Path
+
+import typer
+
+app = typer.Typer(
+    name="dierdanao",
+    help="Second Brain — memory engine ecosystem management",
+)
+
+TOOL_PATHS = {
+    "opencode": {
+        "project": ".opencode/skills",
+        "global": Path.home() / ".config" / "opencode" / "skills",
+    },
+    "claude-code": {
+        "project": ".claude/skills",
+        "global": Path.home() / ".claude" / "skills",
+    },
+    "pi": {
+        "project": ".pi/skills",
+        "global": Path.home() / ".pi" / "agent" / "skills",
+    },
+}
+
+
+def _get_skill_names() -> list[str]:
+    """Return skill names from the bundled skills/ directory."""
+    from importlib.resources import files
+    skills_dir = files("dierdanao") / "skills"
+    if not skills_dir.is_dir():
+        return []
+    return sorted(d.name for d in skills_dir.iterdir() if d.is_dir())
+
+
+def _deploy_skill(skill_name: str, dest_dir: Path, force: bool) -> bool:
+    """Deploy one SKILL.md to target directory. Returns True if copied."""
+    from importlib.resources import files
+    src = files("dierdanao") / "skills" / skill_name / "SKILL.md"
+    if not src.is_file():
+        return False
+    dest = dest_dir / skill_name / "SKILL.md"
+    if dest.exists() and not force:
+        return False
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(str(src), str(dest))
+    return True
+
+
+def _deploy_all(dest_dir: Path, force: bool) -> dict[str, str]:
+    """Deploy all skills. Returns {skill_name: status}."""
+    results = {}
+    for skill_name in _get_skill_names():
+        copied = _deploy_skill(skill_name, dest_dir, force)
+        if copied:
+            results[skill_name] = "copied"
+        elif (dest_dir / skill_name / "SKILL.md").exists():
+            results[skill_name] = "exists"
+        else:
+            results[skill_name] = "failed"
+    return results
+
+
+@app.command()
+def init(
+    global_install: bool = typer.Option(
+        False, "--global", help="Install to global skill directories"
+    ),
+    tool: str = typer.Option(
+        None, "--tool", help="Target tool: opencode, claude-code, pi (default: all)"
+    ),
+    force: bool = typer.Option(
+        False, "--force", help="Overwrite existing SKILL.md files"
+    ),
+):
+    """Deploy SKILL.md files to AI coding agent skill directories."""
+    tools = [tool] if tool else list(TOOL_PATHS.keys())
+
+    for t in tools:
+        if t not in TOOL_PATHS:
+            typer.secho(f"Unknown tool: {t}", fg=typer.colors.RED, err=True)
+            raise typer.Exit(code=1)
+
+        if global_install:
+            dest = TOOL_PATHS[t]["global"]
+        else:
+            dest = Path.cwd() / TOOL_PATHS[t]["project"]
+
+        results = _deploy_all(dest, force)
+
+        typer.secho(f"\n[{t}] {dest}", fg=typer.colors.BLUE, bold=True)
+        for skill_name, status in results.items():
+            if status == "copied":
+                typer.secho(f"  ✓ {skill_name}", fg=typer.colors.GREEN)
+            elif status == "exists":
+                typer.secho(f"  - {skill_name} (already exists)", fg=typer.colors.YELLOW)
+            else:
+                typer.secho(f"  ✗ {skill_name} (failed)", fg=typer.colors.RED)
+
+    typer.secho("\nDone. Restart your AI agent to load new skills.", bold=True)
+
+
+if __name__ == "__main__":
+    app()
