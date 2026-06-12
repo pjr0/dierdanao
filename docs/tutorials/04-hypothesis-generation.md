@@ -4,7 +4,7 @@
 
 ## 场景
 
-你有一定量的知识积累，但想要一些新的灵感——把不同领域的知识交叉组合，生成可验证的新假设。
+你在社会心理学和组织行为学上积累了不少知识。你隐约觉得某些概念之间有联系，但说不清楚。hypothesis-generator 帮你把不同领域的知识交叉组合，生成可验证的新假设。
 
 ## 步骤
 
@@ -16,15 +16,15 @@ hypothesis-generator --output markdown
 ### 指定主题
 
 ```bash
-# 聚焦某个主题
-hypothesis-generator --topic "微服务" --output json
+# 聚焦某个研究主题
+hypothesis-generator --topic "服从 权威" --output json
 ```
 
 ### 选择特定推理规则
 
 ```bash
 # 只启用类比迁移和趋势外推
-hypothesis-generator --topic "容器" --rules "类比迁移,趋势外推" --output markdown
+hypothesis-generator --topic "群体行为" --rules "类比迁移,趋势外推" --output markdown
 ```
 
 输出示例：
@@ -34,14 +34,19 @@ hypothesis-generator --topic "容器" --rules "类比迁移,趋势外推" --outp
 
 | # | 假设 | 规则 | 如何验证 |
 |:---|:---|:---|:---|
-| 1 | Saga 可能适用于 Serverless | 类比迁移 | 搜索 Serverless Saga 案例 |
-| 2 | 容器化趋势加速 | 趋势外推 | 查看 Gartner 预测 |
+| 1 | 旁观者效应中的"责任分散"和科层组织中的"责任上移"可能共享同一机制 | 类比迁移 | 对比两个现象的神经影像研究 |
+| 2 | 组织扁平化 + 匿名举报通道可能打破服从链条 | 机制推导 | 设计对照实验测试 |
 ```
 
 ## AI Agent 对话示例
 
 ```
-用户："基于我的微服务知识，生一些新想法"
-AI → hypothesis-generator --topic "微服务" --output json
-→ "生成 4 条假设，最有价值的一条：Saga 可能适用于 Serverless 架构..."
+用户："基于我的社会心理学知识，生成一些新假设"
+AI → hypothesis-generator --topic "服从 权威 组织" --output json
+→ "生成 3 条假设。最有价值的一条：'
+    旁观者效应中的责任分散和科层组织中的责任上移可能共享
+    同一心理机制——两者都涉及'个体在群体中感知到的责任稀释'。
+    如果这个机制成立，那么组织扁平化加上匿名举报通道，
+    理论上可以同时缓解这两种效应。'
+    建议验证方向：对比两种情境下的神经影像数据。"
 ```
