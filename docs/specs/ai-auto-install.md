@@ -153,8 +153,9 @@ pip install dierdanao
 # 1. 清理旧临时目录（如存在）
 rm -rf /tmp/dierdanao-install
 
-# 2. 克隆仓库
-git clone https://gitee.com/pjr0/dierdanao.git /tmp/dierdanao-install
+# 2. 克隆仓库（Gitee 优先，失败时自动切 GitHub）
+git clone https://gitee.com/pjr0/dierdanao.git /tmp/dierdanao-install || \
+  git clone https://github.com/pjr0/dierdanao.git /tmp/dierdanao-install
 ```
 
 克隆成功后：
@@ -317,7 +318,7 @@ AI-INSTALL.md 内置包含以下异常映射：
 | `pip install dierdanao` 失败（网络错误） | PyPI 不可达 | 切换到 Path B git clone 安装 |
 | `pip install dierdanao` 失败（依赖冲突） | 已有包版本不兼容 | 尝试虚拟环境 `python3 -m venv /tmp/dierdanao-venv && source /tmp/dierdanao-venv/bin/activate && pip install dierdanao`，仍失败则切 Path B |
 | `pip install dierdanao` 成功但 `dierdanao --help` 失败 | 安装不完整 | 切换到 Path B git clone 安装 |
-| git clone 网络错误 | Gitee 不可达 | 提示用户检查网络，稍后重试 |
+| git clone 网络错误 | Gitee 不可达 | 尝试 GitHub 源：`git clone https://github.com/pjr0/dierdanao.git /tmp/dierdanao-install`，仍失败则提示用户检查网络 |
 | git clone 目录已存在 | 上次残留 | `rm -rf` 重试 |
 | pip install 权限错误 | 用户 pip 配置 | 尝试 `pip install --user` 或建议 sudo |
 | pip install Python 版本 | < 3.10 | 提示升级 |
@@ -336,7 +337,7 @@ AI-INSTALL.md 内置包含以下异常映射：
 README 中 "AI 自主安装" 小节不内嵌提示词，改为指向 raw URL：
 
 ```
-https://gitee.com/pjr0/dierdanao/raw/main/AI-INSTALL.md
+https://gitee.com/pjr0/dierdanao/raw/main/AI-INSTALL.md（备选：https://github.com/pjr0/dierdanao/raw/main/AI-INSTALL.md）
 ```
 
 同时提供离线备选方案：复制 `AI-INSTALL.md` 文件内容直接粘贴。
@@ -484,7 +485,7 @@ Phase 1 入口
 | Python 版本检查 | `python3 --version` |
 | 读取当前版本 | `python3 -c "import dierdanao; print(dierdanao.__version__)"` |
 | PyPI 安装（Path A） | `pip install dierdanao` |
-| 克隆仓库（Path B） | `git clone https://gitee.com/pjr0/dierdanao.git /tmp/dierdanao-install` |
+| 克隆仓库（Path B） | `git clone https://gitee.com/pjr0/dierdanao.git /tmp/dierdanao-install` 或 `git clone https://github.com/pjr0/dierdanao.git /tmp/dierdanao-install` |
 | 回退安装（Path B） | `cd /tmp/dierdanao-install && bash install.sh` |
 | Embedding init（Path A） | `export OPENMEM_EMBEDDING_BASE_URL=http://localhost:8080/v1 && open-mem init --write-config` |
 | 部署技能 | `dierdanao init --tool <claude-code\|opencode\|pi>` |

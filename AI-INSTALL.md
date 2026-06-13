@@ -1,6 +1,6 @@
 # AI Agent 自主安装 dierdanao
 
-你正在为用户安装 [dierdanao](https://gitee.com/pjr0/dierdanao) —— 一个完全本地运行的个人知识引擎。它将让你拥有持久记忆，随时检索、关联、洞察。
+你正在为用户安装 [dierdanao](https://gitee.com/pjr0/dierdanao)（GitHub: [pjr0/dierdanao](https://github.com/pjr0/dierdanao)）—— 一个完全本地运行的个人知识引擎。它将让你拥有持久记忆，随时检索、关联、洞察。
 
 严格按以下步骤执行。每一步完成后报告 `[OK]` 或 `[FAIL]` + 原因。遇到失败时查阅文末的**异常速查表**。
 
@@ -98,8 +98,9 @@ python3 -c "import dierdanao; print(dierdanao.__version__)"
 # 1. 清理旧临时目录（如果存在）
 rm -rf /tmp/dierdanao-install
 
-# 2. 克隆仓库
-git clone https://gitee.com/pjr0/dierdanao.git /tmp/dierdanao-install
+# 2. 克隆仓库（Gitee 优先，失败时自动切 GitHub）
+git clone https://gitee.com/pjr0/dierdanao.git /tmp/dierdanao-install || \
+  git clone https://github.com/pjr0/dierdanao.git /tmp/dierdanao-install
 ```
 
 ```bash
@@ -230,7 +231,7 @@ rm -rf /tmp/dierdanao-install
 | `pip install dierdanao` 失败（网络错误） | PyPI 不可达 | 切换到 Path B git clone 方式安装 |
 | `pip install dierdanao` 失败（依赖冲突） | 已有包版本不兼容 | 创建虚拟环境：`python3 -m venv /tmp/dierdanao-venv && source /tmp/dierdanao-venv/bin/activate && pip install dierdanao`，仍失败则切 Path B |
 | `pip install dierdanao` 成功但 `dierdanao --help` 失败 | 安装不完整 | 切换到 Path B git clone 方式安装 |
-| `git clone` 失败（网络错误） | Gitee 不可达 | 检查网络连接，稍后重试 |
+| `git clone` 失败（网络错误） | Gitee 不可达 | 尝试 GitHub 源：`git clone https://github.com/pjr0/dierdanao.git /tmp/dierdanao-install`，仍失败则检查网络连接 |
 | `git clone` 失败（已存在） | 上次安装残留 | `rm -rf /tmp/dierdanao-install` 后重试 |
 | `pip install` 失败（权限） | 用户 pip 需要特殊权限 | 尝试 `pip install --user -e .`，或提示用户加 `sudo` |
 | `pip install` 失败（Python 版本） | Python < 3.10 | 检查 `python3 --version`，提示用户安装 Python >= 3.10 |
@@ -251,7 +252,7 @@ rm -rf /tmp/dierdanao-install
 | 检查 Python 版本 | `python3 --version` |
 | PyPI 安装（Path A） | `pip install dierdanao` |
 | Python 包验证 | `python3 -c "import dierdanao; print(dierdanao.__version__)"` |
-| 回退：克隆仓库（Path B） | `git clone https://gitee.com/pjr0/dierdanao.git /tmp/dierdanao-install` |
+| 回退：克隆仓库（Path B） | `git clone https://gitee.com/pjr0/dierdanao.git /tmp/dierdanao-install` 或 `git clone https://github.com/pjr0/dierdanao.git /tmp/dierdanao-install` |
 | 回退：安装脚本 | `cd /tmp/dierdanao-install && bash install.sh` |
 | Embedding 初始化（Path A, 保存 Key） | `export OPENMEM_EMBEDDING_BASE_URL=http://... && export OPENMEM_EMBEDDING_API_KEY=xxx && open-mem init --write-config` |
 | Embedding 初始化（Path A, 不保存 Key） | `export OPENMEM_EMBEDDING_BASE_URL=http://... && export OPENMEM_EMBEDDING_API_KEY=xxx && open-mem init --write-config --no-api-key` |

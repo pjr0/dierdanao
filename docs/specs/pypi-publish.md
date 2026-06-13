@@ -13,7 +13,7 @@ last_updated: 2026-06-13
 
 ### 1.1 使命定义
 
-dierdanao 当前通过 `pip install -e .` 本地可编辑模式安装，依赖 Gitee git clone 分发。上传 PyPI 后：
+dierdanao 当前通过 `pip install -e .` 本地可编辑模式安装，依赖 Gitee（备选 GitHub）git clone 分发。上传 PyPI 后：
 
 - 用户可通过 `pip install dierdanao` 一键安装
 - 自动更新可调用 `pip install --upgrade dierdanao`
@@ -95,6 +95,7 @@ Homepage = "https://gitee.com/pjr0/dierdanao"
 Source = "https://gitee.com/pjr0/dierdanao"
 BugTracker = "https://gitee.com/pjr0/dierdanao/issues"
 Documentation = "https://gitee.com/pjr0/dierdanao#readme"
+GitHub = "https://github.com/pjr0/dierdanao"
 ```
 
 #### PYPI-007: 现有配置保持不变
