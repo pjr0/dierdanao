@@ -1,7 +1,7 @@
 ---
 name: pypi-publish
 version: 1.0.0
-status: draft
+status: stable
 last_updated: 2026-06-13
 ---
 
