@@ -63,3 +63,4 @@
 | hypothesis-generator | `hypothesis-generator.md` | stable | 假设生成 |
 | knowledge-linker | `knowledge-linker.md` | stable | 语义关联查询 |
 | knowledge-synthesis | `knowledge-synthesis.md` | stable | 知识合成 |
+| PyPI 发布 | `pypi-publish.md` | draft | 打包上传 PyPI，为自动更新建立标准分发渠道 |
