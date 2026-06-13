@@ -1,6 +1,6 @@
 ---
 name: ai-auto-install
-version: 2.0.0
+version: 2.1.0
 status: stable
 last_updated: 2026-06-13
 ---
@@ -49,8 +49,8 @@ last_updated: 2026-06-13
 Preamble (身份声明 + 行为规则)
 Phase 0: 探测环境 — 3 个交互确认
 Phase 1:
-  ├── Path A (快速通道): python3 版本检查 → pip install dierdanao → Embedding init
-  └── Path B (回退通道): git clone → bash install.sh（内含 PyPI 优先安装 + Embedding init）
+  ├── Path A (快速通道): python3 版本检查 → 读取旧版本号 → pip install dierdanao → 版本对比报告 → Embedding init (--write-config)
+  └── Path B (回退通道): git clone → bash install.sh（内含版本检测 + PyPI 优先安装 + Embedding init with --write-config）
 Phase 2: dierdanao init (部署技能)
 Phase 3: open-mem-doctor (验证)
 Phase 4: 收尾清理
@@ -93,7 +93,15 @@ python3 --version  # 或 python --version
 
 版本 >= 3.10 继续 Path A，否则提示用户升级 Python。
 
-#### AIINSTALL-005: Phase 1 Path A — PyPI 安装
+#### AIINSTALL-005: Phase 1 Path A — PyPI 安装（含版本检测）
+
+执行 pip install 前，先读取当前已安装版本（AIINSTALL-017）：
+
+```bash
+python3 -c "import dierdanao; print(dierdanao.__version__)" 2>/dev/null || echo "not_installed"
+```
+
+记录输出为 `$OLD_VER`。
 
 ```bash
 pip install dierdanao
@@ -103,15 +111,23 @@ pip install dierdanao
 
 | 退出码 | 含义 | AI 行为 |
 |--------|------|---------|
-| 0 | 安装成功 | 继续 Embedding Init（AIINSTALL-007） |
+| 0 | pip 执行成功 | 读取新版本号（AIINSTALL-018），对比判定类型 |
 | 非零 | 安装失败 | 捕获错误输出，切换到 Path B（AIINSTALL-006） |
 
-成功后的验证：
+成功后的验证（AIINSTALL-018）：
 
-1. `dierdanao --help` 正常输出，退出码 0
-2. `python3 -c "import dierdanao; print(dierdanao.__version__)"` 输出版本号
+1. 读取新版本：`python3 -c "import dierdanao; print(dierdanao.__version__)"` 输出版本号
+2. 与 `$OLD_VER` 对比：
 
-验证失败时视为安装不完整，切换到 Path B。
+| 对比结果 | 报告类型 | AI 行为 |
+|---------|---------|---------|
+| `$OLD_VER` 为 not_installed | 全新安装 | `[OK] dierdanao X.Y.Z installed` → 继续 Path A |
+| `$OLD_VER` = `$NEW_VER` | 已是最新版 | `[OK] dierdanao X.Y.Z already latest, skipped` → 跳过 Embedding init，直接 Phase 2 |
+| `$OLD_VER` ≠ `$NEW_VER` | 版本升级 | `[OK] dierdanao upgraded: X.Y.Z → A.B.C` → 继续 Path A |
+
+3. `dierdanao --help` 正常输出，退出码 0
+
+版本已最新时跳过整个 Embedding init 和 `dierdanao init` 步骤，直接进入 Phase 3 验证。
 
 #### AIINSTALL-006: Phase 1 Path B — git clone 回退
 
@@ -140,20 +156,73 @@ install.sh 内部采用 PyPI 优先策略（详见 AIINSTALL-008）。
 
 git clone 失败时提示用户检查网络连接，稍后重试。
 
-#### AIINSTALL-007: Phase 1 — Embedding 初始化（Path A）
+#### AIINSTALL-007: Phase 1 — Embedding 初始化（Path A，含配置持久化）
 
-Path A 成功安装后，AI Agent 设置 Embedding 环境变量并执行初始化：
+Path A 成功安装后，AI Agent 设置 Embedding 环境变量并执行初始化（AIINSTALL-019）：
 
 ```bash
 export OPENMEM_EMBEDDING_BASE_URL=<Phase 0.3 确认的地址>
 export OPENMEM_EMBEDDING_API_KEY=sk-noop
-open-mem init
+open-mem init --write-config
 ```
+
+行为：
+- 如果用户确认的地址为默认 `http://localhost:8080/v1`，直接运行 `open-mem init`（不写配置）
+- 如果用户确认的地址非默认值，传 `--write-config` 参数，将当前 Embedding 配置（base_url、api_key、model）写入 `~/.open-mem/config.yaml`，合并保留已有配置
+- `--write-config` 写入前会读取现有 config.yaml，仅更新 `embedding` 部分，不覆盖其他配置（如 memory、time_decay）
 
 - 成功 → 继续 Phase 2
 - 失败 → 提示用户检查 Embedding 服务，确认地址是否正确，可重试或手动跳过
 
-Path B 中此步骤由 install.sh 内部处理，AI Agent 无需额外操作。
+Path B 中此步骤由 install.sh 内部处理，AI Agent 无需额外操作。当 install.sh 检测到 `OPENMEM_EMBEDDING_BASE_URL` 已设置时，调用 `open-mem init --write-config --json` 完成写入。
+
+---
+
+#### AIINSTALL-017: Phase 1 — 版本读取
+
+所有安装路径（Path A、Path B、手动 install.sh）在执行安装前必须先读取本地当前安装的 dierdanao 版本：
+
+```bash
+python3 -c "import dierdanao; print(dierdanao.__version__)" 2>/dev/null || echo "not_installed"
+```
+
+- 命令成功 → 记录版本号为 `$OLD_VER`
+- 命令失败（模块不存在）→ 记录 `$OLD_VER=not_installed`
+- 此步骤用于判断是「全新安装」「版本升级」还是「重复安装」
+
+#### AIINSTALL-018: Phase 1 — 版本对比与报告
+
+安装完成后再次读取版本号并与 `$OLD_VER` 对比，判定操作类型：
+
+| `$OLD_VER` | `$NEW_VER` | 判定 | 报告输出 |
+|-----------|-----------|------|---------|
+| `not_installed` | `X.Y.Z` | 全新安装 | `[PASS] dierdanao X.Y.Z installed` |
+| `X.Y.Z` | `X.Y.Z` | 已是最新版 | `[INFO] dierdanao X.Y.Z already latest, skipping` |
+| `X.Y.Z` | `A.B.C` | 版本升级 | `[PASS] dierdanao upgraded: X.Y.Z → A.B.C` |
+
+版本已最新时的行为：
+- Path A：跳过 Embedding init 和 Phase 2（`dierdanao init`），直接进入 Phase 3 健康验证
+- Path B / install.sh：跳过 Embedding init，输出 `[INFO]` 后正常退出（退出码 0）
+
+版本升级或全新安装时继续执行后续步骤。
+
+#### AIINSTALL-019: Phase 1 — Embedding 配置持久化（--write-config）
+
+`open-mem init --write-config` 的行为要求：
+
+1. **触发条件**：仅在用户确认的 Embedding 地址非默认 `http://localhost:8080/v1` 时传入 `--write-config`
+2. **读取现有配置**：如果 `~/.open-mem/config.yaml` 已存在，先读取完整内容
+3. **合并写入**：仅更新 `embedding` 部分，保留其他已有配置（如 `memory`、`time_decay`）
+4. **写入内容**：
+   ```yaml
+   embedding:
+     base_url: "<确认的地址>"
+     api_key: "<确认的 key 或 sk-noop>"
+     model: "default"
+   ```
+5. **写入路径**：`~/.open-mem/config.yaml`（来自 `Settings.DEFAULT_CONFIG_PATH`）
+6. **目录创建**：如果 `~/.open-mem/` 不存在，自动创建
+7. **默认值跳过**：地址为默认 `http://localhost:8080/v1` 时，不写入配置文件（避免冗余写入）
 
 ---
 
@@ -231,13 +300,27 @@ https://gitee.com/pjr0/dierdanao/raw/main/AI-INSTALL.md
 install.sh 用于 Phase 1 Path B（git clone 回退通道）。职责：
 
 1. Python 版本检查 (>= 3.10)
-2. `pip install dierdanao`（PyPI 优先）
-3. PyPI 失败时 `pip install -e .`（从本地源 build）
-4. Embedding 环境变量检查 + `open-mem init`（可选）
+2. 读取本地当前版本号（AIINSTALL-017）
+3. `pip install dierdanao`（PyPI 优先）
+4. PyPI 失败时 `pip install -e .`（从本地源 build）
+5. 版本对比报告（AIINSTALL-018）
+6. Embedding 环境变量检查 + `open-mem init --write-config`（可选，AIINSTALL-019）
 
 install.sh **不在**快速通道（Path A）中执行——快速通道由 AI Agent 直接调用 pip。
 
-#### AIINSTALL-012: install.sh 双模式逻辑
+#### AIINSTALL-012: install.sh 版本检测 + 双模式逻辑
+
+install.sh 执行安装前先读取当前已安装版本：
+
+```bash
+# 读取当前版本（可能为空）
+CURRENT_VER=$(python3 -c "import dierdanao; print(dierdanao.__version__)" 2>/dev/null || echo "")
+if [ -n "$CURRENT_VER" ]; then
+    echo "[CHECK] Currently installed: dierdanao $CURRENT_VER"
+fi
+```
+
+然后执行安装，安装后再次读取版本并对比报告：
 
 ```bash
 # Mode 1: PyPI install (primary)
@@ -247,9 +330,23 @@ pip install dierdanao
 pip install -e .
 ```
 
+版本对比报告规则（AIINSTALL-018）：
+
+```bash
+NEW_VER=$(python3 -c "import dierdanao; print(dierdanao.__version__)" 2>/dev/null || echo "unknown")
+if [ -z "$CURRENT_VER" ] && [ -n "$NEW_VER" ]; then
+    echo "[PASS] dierdanao $NEW_VER installed"          # 全新安装
+elif [ "$CURRENT_VER" = "$NEW_VER" ]; then
+    echo "[INFO] dierdanao $NEW_VER already latest"      # 已是最新版
+elif [ -n "$CURRENT_VER" ] && [ -n "$NEW_VER" ]; then
+    echo "[PASS] dierdanao upgraded: $CURRENT_VER → $NEW_VER"  # 版本升级
+fi
+```
+
 当 install.sh 在已 clone 的仓库目录内执行时：
 - 先尝试 `pip install dierdanao`（从 PyPI 获取最新发布版）
 - 失败后再尝试 `pip install -e .`（从本地仓库源码安装）
+- 每次安装尝试后都执行版本对比报告
 
 ### 3.2 结构化输出规范
 
@@ -303,15 +400,22 @@ AI Agent 收到 `AI-INSTALL.md` 的 raw URL 后，先通过 WebFetch 或直接�
 Phase 1 入口
     │
     ├── 检查 Python >= 3.10
-    │     ├── 通过 → pip install dierdanao
-    │     │     ├── 成功 → Embedding init → 继续 Phase 2
-    │     │     └── 失败 → 切 Path B
+    │     ├── 通过 → 读取当前版本号 ($OLD_VER)
+    │     │     ├── 已安装 → pip install dierdanao
+    │     │     │     ├── 成功 → 读新版本号 → 对比判定
+    │     │     │     │     ├── 已最新 → 跳过后续，直接 Phase 3
+    │     │     │     │     ├── 升级 → Embedding init --write-config → Phase 2
+    │     │     │     │     └── 全新 → Embedding init --write-config → Phase 2
+    │     │     │     └── 失败 → 切 Path B
+    │     │     └── 未安装 → pip install dierdanao → 同上
     │     └── 失败 → 提示升级，中止
     │
     └── Path B: git clone + install.sh
-          ├── install.sh 内部: pip install dierdanao (PyPI)
-          │     ├── 成功 → Embedding init (内部) → 继续
+          ├── install.sh: 读取当前版本 → pip install dierdanao (PyPI)
+          │     ├── 成功 → 版本对比 → open-mem init --write-config → 继续
           │     └── 失败 → pip install -e . (本地 build)
+          │           ├── 成功 → 版本对比 → open-mem init --write-config → 继续
+          │           └── 失败 → 查速查表
           └── 整体失败 → 查速查表
 ```
 
@@ -328,10 +432,11 @@ Phase 1 入口
 | 步骤 | 命令 |
 |------|------|
 | Python 版本检查 | `python3 --version` |
+| 读取当前版本 | `python3 -c "import dierdanao; print(dierdanao.__version__)"` |
 | PyPI 安装（Path A） | `pip install dierdanao` |
 | 克隆仓库（Path B） | `git clone https://gitee.com/pjr0/dierdanao.git /tmp/dierdanao-install` |
 | 回退安装（Path B） | `cd /tmp/dierdanao-install && bash install.sh` |
-| Embedding init（Path A） | `export OPENMEM_EMBEDDING_BASE_URL=http://localhost:8080/v1 && open-mem init` |
+| Embedding init（Path A） | `export OPENMEM_EMBEDDING_BASE_URL=http://localhost:8080/v1 && open-mem init --write-config` |
 | 部署技能 | `dierdanao init --tool <claude-code\|opencode\|pi>` |
 | 部署技能（全部工具, 全局） | `dierdanao init --global` |
 | 验证 | `open-mem-doctor --output json` |
@@ -339,7 +444,20 @@ Phase 1 入口
 
 ---
 
-## 6. v1.0.0 → v2.0.0 变更日志
+---
+
+## 6. v2.0.0 → v2.1.0 变更日志
+
+| 变更 | 说明 |
+|------|------|
+| 版本检测 | 新增 AIINSTALL-017~018：所有安装路径执行前读取当前版本，安装后对比报告（全新/升级/已最新） |
+| 配置持久化 | 新增 AIINSTALL-019：`open-mem init --write-config` 将 Embedding 配置写入 `~/.open-mem/config.yaml`（合并模式） |
+| AIINSTALL-005 更新 | Path A 增加版本读取和对比步骤，已最新时跳过后续操作 |
+| AIINSTALL-007 更新 | `open-mem init` → `open-mem init --write-config`（非默认地址时） |
+| AIINSTALL-012 更新 | install.sh 增加版本检测 + 对比报告逻辑 |
+| 决策树更新 | Phase 1 决策树增加版本检测分支 |
+
+## 7. v1.0.0 → v2.0.0 变更日志
 
 | 变更 | 说明 |
 |------|------|

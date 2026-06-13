@@ -155,7 +155,7 @@ open-mem 是 AI Agent 的"记忆后端"。Agent 通过 CLI 命令调用 open-mem
 | `open-mem stats` | 统计信息 | `open-mem stats` |
 | `open-mem inspect` | 查看记忆压缩溯源 | `open-mem inspect --id mem_abc123` |
 | `open-mem reindex` | 重建 FAISS 索引（修复同步） | `open-mem reindex` |
-| `open-mem init` | 初始化引擎 | `open-mem init` |
+| `open-mem init` | 初始化引擎 | `open-mem init --write-config` |
 
 ### 3.2 通用参数
 
@@ -217,9 +217,15 @@ open-mem 是 AI Agent 的"记忆后端"。Agent 通过 CLI 命令调用 open-mem
 |------|------|------|--------|
 | `--id` | str | 记忆 ID，必填 | - |
 
-#### reindex / stats / init
+#### reindex / stats
 
 无专属参数，仅使用通用参数。
+
+#### init
+
+| 参数 | 类型 | 说明 | 默认值 |
+|------|------|------|--------|
+| `--write-config` | flag | 将当前 Embedding 配置写入 `~/.open-mem/config.yaml`（合并模式） | False |
 
 ### 3.4 输出格式
 
@@ -339,7 +345,7 @@ CREATE TABLE compression_log (
 # 或用户级全局配置 ~/.open-mem/config.yaml
 data_dir: ".open-mem"
 
-#  -- 以下为可选配置 --
+#  -- 以下为可选配置（可通过 open-mem init --write-config 自动生成）--
 # embedding:
 #   model: "default"
 #   api_key: "sk-noop"
@@ -353,6 +359,8 @@ data_dir: ".open-mem"
 #   alpha: 0.3
 #   beta: 0.02
 ```
+
+`open-mem init --write-config` 会读取当前环境变量或默认值，将 embedding 配置写入该文件。已存在的 config.yaml 以合并模式更新，仅覆盖 `embedding` 部分，其他配置保持不变。
 
 ---
 
@@ -438,6 +446,9 @@ version: 2.0.0
 - **OPENMEM-018**: `--json` 输出合法 JSON 含 status、memory_id、content、metadata、timestamp
 - **OPENMEM-019**: `--help` 列出所有 10 个子命令
 - **OPENMEM-020**: init 初始化引擎返回维度信息
+- **OPENMEM-021**: init --write-config 将当前 Embedding 配置（base_url、api_key、model）合并写入 `~/.open-mem/config.yaml`
+- **OPENMEM-022**: init --write-config 读取现有 config.yaml，仅更新 `embedding` 部分，保留其他已有配置
+- **OPENMEM-023**: init 不传 --write-config 时不写入任何配置文件
 
 ---
 
@@ -465,6 +476,9 @@ version: 2.0.0
 | OPENMEM-018 | CLI 测试中带 `--json` 参数者 |
 | OPENMEM-019 | `TestCliHelp.test_help` |
 | OPENMEM-020 | `TestCliInit.test_init` |
+| OPENMEM-021 | `TestCliInit.test_init_write_config_creates_file` |
+| OPENMEM-022 | `TestCliInit.test_init_write_config_merges_existing` |
+| OPENMEM-023 | `TestCliInit.test_init_without_write_config` |
 
 ---
 
