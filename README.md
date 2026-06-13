@@ -41,7 +41,7 @@ dierdanao 给它装上"记忆硬盘"：
 https://gitee.com/pjr0/dierdanao/raw/main/AI-INSTALL.md
 ```
 
-如果无法访问 Gitee，也可以复制仓库中的 [`AI-INSTALL.md`](AI-INSTALL.md) 文件内容直接粘贴给 AI。
+如果无法访问 Gitee，也可以复制仓库中的 [`AI-INSTALL.md`](https://gitee.com/pjr0/dierdanao/raw/main/AI-INSTALL.md) 文件内容直接粘贴给 AI。
 
 > 注意：AI 需要能访问 gitee.com 来 git clone 仓库。如果网络受限，请先手动下载仓库再让 AI 安装。
 
@@ -112,21 +112,21 @@ dierdanao init       # 部署 AI Agent 技能
 
 | 教程 | |
 |------|------|
-| [构建个人知识库](docs/tutorials/01-personal-knowledge-base.md) | 记、搜、改、删——掌握 open-mem 核心操作 |
-| [健康诊断](docs/tutorials/07-open-mem-doctor.md) | 14 项检查覆盖引擎、工具链、数据完整性，一键定位问题 |
-| [发现知识关联](docs/tutorials/05-knowledge-linker.md) | 新知识进来，自动发现它与已有记忆的隐藏联系 |
-| [发现知识矛盾](docs/tutorials/02-contradiction-detection.md) | 扫描知识库，找出互相对立的观点，避免认知冲突 |
-| [发现知识空白](docs/tutorials/03-gap-detection.md) | 聚类分析告诉你哪些领域积累不够，该补什么 |
-| [生成新假设](docs/tutorials/04-hypothesis-generation.md) | 从已有知识交叉推导，生成可验证的新想法 |
-| [知识合成](docs/tutorials/06-knowledge-synthesis.md) | 按主题聚合记忆，供 AI 提炼深度总结 |
+| [构建个人知识库](https://gitee.com/pjr0/dierdanao/blob/main/docs/tutorials/01-personal-knowledge-base.md) | 记、搜、改、删——掌握 open-mem 核心操作 |
+| [健康诊断](https://gitee.com/pjr0/dierdanao/blob/main/docs/tutorials/07-open-mem-doctor.md) | 14 项检查覆盖引擎、工具链、数据完整性，一键定位问题 |
+| [发现知识关联](https://gitee.com/pjr0/dierdanao/blob/main/docs/tutorials/05-knowledge-linker.md) | 新知识进来，自动发现它与已有记忆的隐藏联系 |
+| [发现知识矛盾](https://gitee.com/pjr0/dierdanao/blob/main/docs/tutorials/02-contradiction-detection.md) | 扫描知识库，找出互相对立的观点，避免认知冲突 |
+| [发现知识空白](https://gitee.com/pjr0/dierdanao/blob/main/docs/tutorials/03-gap-detection.md) | 聚类分析告诉你哪些领域积累不够，该补什么 |
+| [生成新假设](https://gitee.com/pjr0/dierdanao/blob/main/docs/tutorials/04-hypothesis-generation.md) | 从已有知识交叉推导，生成可验证的新想法 |
+| [知识合成](https://gitee.com/pjr0/dierdanao/blob/main/docs/tutorials/06-knowledge-synthesis.md) | 按主题聚合记忆，供 AI 提炼深度总结 |
 
 ### 实战场景
 
 | 教程 | |
 |------|------|
-| [日常 AI 工作流](docs/tutorials/08-daily-ai-workflow.md) | 从"帮我记一下"开始——你随口说，AI 自动归类存入 open-mem；几天后你问"我上次记的那个咖啡相关的东西"，AI 搜出来不说，还告诉你"咖啡因阻断腺苷和午睡清除腺苷其实是同一件事的两个面"，最后推导出一个你没想到的结论 |
-| [用 dierdanao 做技术调研](docs/tutorials/09-tech-research.md) | 调研新技术方向时，把每次查到的资料、自己的判断、踩的坑全部记进去。积累到一定量后，系统自动找出：哪些信息互相矛盾？哪块你了解得还不够？已有信息能推导出什么新方向？——从信息收集到形成观点 |
-| [管理读书笔记](docs/tutorials/10-reading-notes.md) | 读完一本书记几条核心观点，读完另一本又记几条。当笔记跨了 5 本书，系统开始做你大脑做不到的事——发现《思考快与慢》的系统 1 和《原子习惯》的"环境设计"在说同一件事，推导出"用环境触发代替意志力决策"这个两本书都没明说的结论 |
+| [日常 AI 工作流](https://gitee.com/pjr0/dierdanao/blob/main/docs/tutorials/08-daily-ai-workflow.md) | 从"帮我记一下"开始——你随口说，AI 自动归类存入 open-mem；几天后你问"我上次记的那个咖啡相关的东西"，AI 搜出来不说，还告诉你"咖啡因阻断腺苷和午睡清除腺苷其实是同一件事的两个面"，最后推导出一个你没想到的结论 |
+| [用 dierdanao 做技术调研](https://gitee.com/pjr0/dierdanao/blob/main/docs/tutorials/09-tech-research.md) | 调研新技术方向时，把每次查到的资料、自己的判断、踩的坑全部记进去。积累到一定量后，系统自动找出：哪些信息互相矛盾？哪块你了解得还不够？已有信息能推导出什么新方向？——从信息收集到形成观点 |
+| [管理读书笔记](https://gitee.com/pjr0/dierdanao/blob/main/docs/tutorials/10-reading-notes.md) | 读完一本书记几条核心观点，读完另一本又记几条。当笔记跨了 5 本书，系统开始做你大脑做不到的事——发现《思考快与慢》的系统 1 和《原子习惯》的"环境设计"在说同一件事，推导出"用环境触发代替意志力决策"这个两本书都没明说的结论 |
 
 ---
 
