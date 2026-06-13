@@ -136,3 +136,26 @@ class Settings:
     def ensure_dirs(self):
         self.data_dir.mkdir(parents=True, exist_ok=True)
         (self.data_dir / _LOG_DIR_NAME).mkdir(parents=True, exist_ok=True)
+
+    def write_embedding_config(self, no_api_key: bool = False) -> None:
+        """将当前 embedding 配置合并写入 config.yaml。
+
+        Args:
+            no_api_key: True 时跳过 api_key 字段（用户拒绝保存敏感字段时使用）。
+        """
+        config: dict = {}
+        if self.config_path.exists():
+            with open(self.config_path) as f:
+                config = yaml.safe_load(f) or {}
+
+        config.setdefault("embedding", {})
+        config["embedding"]["base_url"] = self.embedding_base_url
+        config["embedding"]["model"] = self.embedding_model
+        if no_api_key:
+            config["embedding"].pop("api_key", None)
+        else:
+            config["embedding"]["api_key"] = self.embedding_api_key
+
+        self.config_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(self.config_path, "w") as f:
+            yaml.dump(config, f)

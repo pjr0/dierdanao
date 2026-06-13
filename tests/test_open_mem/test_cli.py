@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 import pytest
+import yaml
 from typer.testing import CliRunner
 
 from dierdanao.open_mem.cli import app
@@ -173,6 +174,84 @@ class TestCliInit:
         data = json.loads(result.output)
         assert data["status"] == "success"
         assert data["dimension"] == 1024
+
+    # OPENMEM-021 — mock get_embedding_dim to avoid real HTTP calls with custom URLs
+    def test_init_write_config_creates_file(self, data_dir, monkeypatch):
+        monkeypatch.setattr("dierdanao.open_mem.memory_engine.get_embedding_dim", lambda s: 1024)
+        config_path = Path(data_dir) / "config.yaml"
+        os.environ["OPENMEM_EMBEDDING_BASE_URL"] = "http://custom:8080/v1"
+        try:
+            result = runner.invoke(app, [
+                "init", "--data-dir", data_dir,
+                "--config", str(config_path),
+                "--write-config", "--json",
+            ])
+            assert result.exit_code == 0
+            assert config_path.exists()
+            with open(config_path) as f:
+                cfg = yaml.safe_load(f)
+            assert cfg["embedding"]["base_url"] == "http://custom:8080/v1"
+            assert cfg["embedding"]["api_key"] == "sk-noop"
+            assert cfg["embedding"]["model"] == "default"
+        finally:
+            os.environ.pop("OPENMEM_EMBEDDING_BASE_URL", None)
+
+    # OPENMEM-022
+    def test_init_write_config_merges_existing(self, data_dir, monkeypatch):
+        monkeypatch.setattr("dierdanao.open_mem.memory_engine.get_embedding_dim", lambda s: 1024)
+        config_path = Path(data_dir) / "config.yaml"
+        config_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(config_path, "w") as f:
+            yaml.dump({"memory": {"compression_threshold": 99}}, f)
+
+        os.environ["OPENMEM_EMBEDDING_BASE_URL"] = "http://other:9999/v1"
+        try:
+            result = runner.invoke(app, [
+                "init", "--data-dir", data_dir,
+                "--config", str(config_path),
+                "--write-config", "--json",
+            ])
+            assert result.exit_code == 0
+            with open(config_path) as f:
+                cfg = yaml.safe_load(f)
+            assert cfg["memory"]["compression_threshold"] == 99
+            assert cfg["embedding"]["base_url"] == "http://other:9999/v1"
+        finally:
+            os.environ.pop("OPENMEM_EMBEDDING_BASE_URL", None)
+
+    # OPENMEM-023
+    def test_init_without_write_config(self, data_dir):
+        config_path = Path(data_dir) / "config.yaml"
+        result = runner.invoke(app, [
+            "init", "--data-dir", data_dir,
+            "--config", str(config_path),
+            "--json",
+        ])
+        assert result.exit_code == 0
+        assert not config_path.exists()
+
+    # OPENMEM-021 variant
+    def test_init_write_config_no_api_key(self, data_dir, monkeypatch):
+        monkeypatch.setattr("dierdanao.open_mem.memory_engine.get_embedding_dim", lambda s: 1024)
+        config_path = Path(data_dir) / "config.yaml"
+        os.environ["OPENMEM_EMBEDDING_BASE_URL"] = "http://custom:8080/v1"
+        os.environ["OPENMEM_EMBEDDING_API_KEY"] = "sk-real-key"
+        try:
+            result = runner.invoke(app, [
+                "init", "--data-dir", data_dir,
+                "--config", str(config_path),
+                "--write-config", "--no-api-key", "--json",
+            ])
+            assert result.exit_code == 0
+            assert config_path.exists()
+            with open(config_path) as f:
+                cfg = yaml.safe_load(f)
+            assert cfg["embedding"]["base_url"] == "http://custom:8080/v1"
+            assert "api_key" not in cfg["embedding"]
+            assert cfg["embedding"]["model"] == "default"
+        finally:
+            os.environ.pop("OPENMEM_EMBEDDING_BASE_URL", None)
+            os.environ.pop("OPENMEM_EMBEDDING_API_KEY", None)
 
 
 class TestCliHelp:
