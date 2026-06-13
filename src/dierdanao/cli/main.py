@@ -35,7 +35,7 @@ def main():
         state.notified = True
         write_cache(state)
         typer.secho(
-            f"\n⚠ dierdanao {latest} available (current {__version__}). "
+            f"\ndierdanao {latest} available (current {__version__}). "
             f"Run 'dierdanao update' to upgrade.",
             err=True,
             fg=typer.colors.YELLOW,
@@ -143,7 +143,7 @@ def uninstall(
     ),
     purge_data: Optional[str] = typer.Option(
         None, "--purge-data",
-        help="Delete memory data: project, global, both, or empty string for interactive prompt"
+        help="Delete memory data: project, global, both, or pass empty string for interactive prompt"
     ),
     all_remove: bool = typer.Option(
         False, "--all", help="Remove skills, data, and show pip uninstall hint"
@@ -228,7 +228,7 @@ def update(
         init(global_install=True, force=True)
     except SystemExit:
         typer.secho(
-            "  ⚠ Skill re-deploy failed. Python package upgraded, but SKILL.md may need manual re-deploy.",
+            "  Skill re-deploy failed. Python package upgraded, but SKILL.md may need manual re-deploy.",
             err=True, fg=typer.colors.YELLOW,
         )
 

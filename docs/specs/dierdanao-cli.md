@@ -111,7 +111,7 @@ dierdanao CLI 提供 dierdanao 系统的一站式生命周期管理，包括：
 #### 2.2.2 通知机制
 
 - 版本检查在命令**启动时**执行，但通知在命令**执行完成**后输出
-- 通知格式：`⚠ dierdanao X.Y.Z 可用（当前 A.B.C），运行 dierdanao update 升级`
+- 通知格式：`dierdanao X.Y.Z 可用（当前 A.B.C），运行 dierdanao update 升级`
 - 通知输出到 stderr，不破坏 stdout 的结构化输出（如 `--json`）
 - 缓存中 `notified=true` 时不重复通知
 - 本地版本升级后（用户执行了 update），重置 `notified=false` 使新版本可通知
@@ -180,8 +180,10 @@ dierdanao uninstall [OPTIONS]
 |------|------|------|--------|
 | `--global` | flag | 从全局 skill 目录移除 | False |
 | `--tool` | str | 目标工具：opencode, claude-code, pi | 全部工具 |
-| `--purge-data` | Optional[str] | 删除记忆数据：不加值进入交互模式；可选值：project, global, both | (不删除) |
+| `--purge-data` | Optional[str] | 删除记忆数据：可选值 project/global/both；传空字符串进入交互模式（见下方说明） | (不删除) |
 | `--all` | flag | 完全移除：skill 移除 + 交互式数据清理 + 输出 pip uninstall 提示 | False |
+
+> **关于 `--purge-data` 交互模式**：由于 Typer 框架限制，`--purge-data` 不接受"裸传参"（不加值的 flag 用法）。如需进入交互模式，须显式传入空字符串：`dierdanao uninstall --purge-data ""`。这在 shell 中等效于 `--purge-data ''`（单引号）或 `--purge-data` 后接空值。非交互模式用法不受影响：`--purge-data project`、`--purge-data global`、`--purge-data both` 均正常。
 
 ### 3.3 输出格式
 
