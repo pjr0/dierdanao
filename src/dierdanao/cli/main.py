@@ -1,5 +1,6 @@
 import shutil
 from pathlib import Path
+from typing import Optional
 
 import typer
 
@@ -114,9 +115,9 @@ def uninstall(
     tool: str = typer.Option(
         None, "--tool", help="Target tool: opencode, claude-code, pi (default: all)"
     ),
-    purge_data: str = typer.Option(
-        "", "--purge-data",
-        help="Delete memory data: project, global, both, or empty for interactive mode"
+    purge_data: Optional[str] = typer.Option(
+        None, "--purge-data",
+        help="Delete memory data: project, global, both, or empty string for interactive prompt"
     ),
     all_remove: bool = typer.Option(
         False, "--all", help="Remove skills, data, and show pip uninstall hint"
@@ -137,8 +138,10 @@ def uninstall(
 
         _remove_all(dest)
 
-    if purge_data or all_remove:
-        _remove_data(purge_data if not all_remove else "")
+    if purge_data is not None:
+        _remove_data(purge_data)
+    elif all_remove:
+        _remove_data("project")
 
     if all_remove:
         typer.secho("\nRun 'pip uninstall dierdanao -y' to fully remove the package.", bold=True)
@@ -174,12 +177,54 @@ def _remove_data(level: str = "project"):
         typer.secho(f"Unknown purge-data value: {level}. Use project, global, or both.", fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1)
 
-    if level in ("project", "both", ""):
+    if level == "":
+        project_dir = Path.cwd() / ".open-mem"
+        global_dir = Path.home() / ".open-mem" / "data"
+
+        has_project = project_dir.exists()
+        has_global = global_dir.exists()
+
+        if not has_project and not has_global:
+            typer.secho("  No memory data directories found.", fg=typer.colors.YELLOW)
+            return
+
+        typer.secho("\nFound memory data directories:", bold=True)
+        choices = []
+        idx = 1
+        if has_project:
+            choices.append(("project", f"{project_dir} (project-level)"))
+            idx += 1
+        if has_global:
+            choices.append(("global", f"{global_dir} (global)"))
+            idx += 1
+        if has_project and has_global:
+            choices.append(("both", "Both"))
+
+        for i, (key, desc) in enumerate(choices, 1):
+            typer.secho(f"  {i}. {desc}")
+        typer.secho(f"  0. Skip — keep all data")
+
+        try:
+            raw = input("\nChoose which to delete [0-{}]: ".format(len(choices)))
+            selection = int(raw.strip())
+        except (ValueError, EOFError):
+            selection = 0
+
+        if selection == 0:
+            typer.secho("  Skipped data removal.", fg=typer.colors.YELLOW)
+            return
+
+        if 1 <= selection <= len(choices):
+            chosen_key = choices[selection - 1][0]
+            _remove_data(chosen_key)
+        return
+
+    if level in ("project", "both"):
         project_dir = Path.cwd() / ".open-mem"
         if project_dir.exists():
             shutil.rmtree(project_dir)
             typer.secho("  Memory data removed (.open-mem/)", fg=typer.colors.GREEN)
-        elif level != "":
+        else:
             typer.secho("  No .open-mem/ data found", fg=typer.colors.YELLOW)
 
     if level in ("global", "both"):
