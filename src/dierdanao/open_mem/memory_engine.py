@@ -10,8 +10,8 @@ import fcntl
 import numpy as np
 import faiss
 from pathlib import Path
-from open_mem.config import Settings, setup_logging
-from open_mem.embedding import embed_text, get_embedding_dim
+from dierdanao.open_mem.config import Settings, setup_logging
+from dierdanao.open_mem.embedding import embed_text, get_embedding_dim
 
 
 class LockError(RuntimeError):

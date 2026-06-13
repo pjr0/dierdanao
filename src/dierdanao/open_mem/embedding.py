@@ -2,7 +2,7 @@ import logging
 import requests
 import numpy as np
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential, before_log
-from open_mem.config import Settings
+from dierdanao.open_mem.config import Settings
 
 logger = logging.getLogger("open_mem.embedding")
 

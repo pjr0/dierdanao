@@ -2,8 +2,8 @@ import json
 import sys
 import typer
 from pathlib import Path
-from open_mem.config import Settings, DEFAULT_DATA_DIR, DEFAULT_CONFIG_PATH
-from open_mem.memory_engine import MemoryEngine, LockError
+from dierdanao.open_mem.config import Settings, DEFAULT_DATA_DIR, DEFAULT_CONFIG_PATH
+from dierdanao.open_mem.memory_engine import MemoryEngine, LockError
 
 app = typer.Typer(
     name="open-mem",
@@ -237,8 +237,12 @@ def init(
     config: str = typer.Option(None, "--config", help="配置文件路径"),
     json_output: bool = typer.Option(False, "--json", help="JSON 格式输出"),
     verbose: bool = typer.Option(False, "--verbose", help="显示详细日志"),
+    write_config: bool = typer.Option(False, "--write-config", help="将 Embedding 配置写入配置文件"),
+    no_api_key: bool = typer.Option(False, "--no-api-key", help="与 --write-config 配合，跳过写入 api_key"),
 ):
     engine = _get_engine(data_dir, config, verbose=verbose)
+    if write_config:
+        engine.settings.write_embedding_config(no_api_key=no_api_key)
     result = {
         "status": "success",
         "data_dir": str(engine.settings.data_dir),
