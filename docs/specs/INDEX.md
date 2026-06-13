@@ -52,7 +52,7 @@
 
 | 模块 | 文件 | 状态 | 说明 |
 |------|------|------|------|
-| dierdanao uninstall | `dierdanao-uninstall.md` | stable | 从 AI 工具目录卸载 skill 文件 |
+| dierdanao CLI | `dierdanao-cli.md` | draft | CLI 管理工具集：init（部署）、uninstall（卸载）、update（自动更新） |
 | AI Agent 自主安装 | `ai-auto-install.md` | stable | AI-INSTALL.md + install.sh + README 协同实现一键自主安装 |
 | dierdanao init | `dierdanao-init.md` | planned | 部署 skill 到 AI 工具目录 |
 | open-mem | `open-mem.md` | stable | 核心记忆引擎（CRUD、压缩、去重、索引修复） |
