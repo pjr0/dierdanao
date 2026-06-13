@@ -1,8 +1,20 @@
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 from typing import Optional
 
+import requests
 import typer
+
+from dierdanao import __version__
+from dierdanao.cli.update_cache import (
+    UpdateState,
+    check_for_update,
+    is_update_check_disabled,
+    read_cache,
+    write_cache,
+)
 
 app = typer.Typer(
     name="dierdanao",
@@ -13,7 +25,21 @@ app = typer.Typer(
 @app.callback()
 def main():
     """Second Brain — memory engine ecosystem management"""
-    pass
+    if is_update_check_disabled():
+        return
+    latest = check_for_update(__version__)
+    if latest:
+        state = read_cache()
+        if state.notified:
+            return
+        state.notified = True
+        write_cache(state)
+        typer.secho(
+            f"\n⚠ dierdanao {latest} available (current {__version__}). "
+            f"Run 'dierdanao update' to upgrade.",
+            err=True,
+            fg=typer.colors.YELLOW,
+        )
 
 TOOL_PATHS = {
     "opencode": {
@@ -147,6 +173,73 @@ def uninstall(
         typer.secho("\nRun 'pip uninstall dierdanao -y' to fully remove the package.", bold=True)
 
     typer.secho("\nDone. Restart your AI agent to apply changes.", bold=True)
+
+
+@app.command(name="update")
+def update(
+    check_only: bool = typer.Option(
+        False, "--check-only", help="Only check for updates, don't upgrade"
+    ),
+):
+    """Check for updates and upgrade dierdanao to the latest version."""
+    try:
+        resp = requests.get("https://pypi.org/pypi/dierdanao/json", timeout=5)
+        if resp.status_code != 200:
+            typer.secho("Unable to check for updates. Please check your network connection.", err=True)
+            raise typer.Exit(code=0)
+        latest = str(resp.json()["info"]["version"])
+    except (requests.RequestException, KeyError, ValueError):
+        typer.secho("Unable to check for updates. Please check your network connection.", err=True)
+        raise typer.Exit(code=0)
+
+    from packaging.version import Version
+    try:
+        is_newer = Version(latest) > Version(__version__)
+    except ValueError:
+        is_newer = latest != __version__
+
+    if not is_newer:
+        typer.secho(f"✓ Already latest version ({__version__})", fg=typer.colors.GREEN)
+        raise typer.Exit(code=0)
+
+    typer.secho(f"New version available: {__version__} → {latest}", fg=typer.colors.CYAN)
+
+    if check_only:
+        typer.secho(f"Current version: {__version__}")
+        typer.secho(f"Latest version:  {latest}")
+        typer.secho("Run 'dierdanao update' to upgrade.")
+        raise typer.Exit(code=0)
+
+    typer.secho("Upgrading...")
+    try:
+        subprocess.check_call(
+            [sys.executable, "-m", "pip", "install", "--upgrade", "dierdanao"]
+        )
+    except subprocess.CalledProcessError as e:
+        typer.secho(f"✗ Upgrade failed: pip install failed", err=True, fg=typer.colors.RED)
+        typer.secho(f"  Error: {e}", err=True)
+        typer.secho("  Please try: pip install --upgrade dierdanao", err=True)
+        raise typer.Exit(code=1)
+    except Exception as e:
+        typer.secho(f"✗ Upgrade failed: {e}", err=True, fg=typer.colors.RED)
+        raise typer.Exit(code=1)
+
+    try:
+        init(global_install=True, force=True)
+    except SystemExit:
+        typer.secho(
+            "  ⚠ Skill re-deploy failed. Python package upgraded, but SKILL.md may need manual re-deploy.",
+            err=True, fg=typer.colors.YELLOW,
+        )
+
+    state = read_cache()
+    state.current_version = latest
+    state.latest_version = latest
+    state.notified = False
+    write_cache(state)
+
+    typer.secho(f"\n✓ dierdanao upgraded to {latest}", fg=typer.colors.GREEN)
+    typer.secho("  Restart your AI agent to load new SKILL.md.", bold=True)
 
 
 def _remove_all(dest_dir: Path) -> dict[str, str]:
