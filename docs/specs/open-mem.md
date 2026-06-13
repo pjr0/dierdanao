@@ -226,6 +226,7 @@ open-mem 是 AI Agent 的"记忆后端"。Agent 通过 CLI 命令调用 open-mem
 | 参数 | 类型 | 说明 | 默认值 |
 |------|------|------|--------|
 | `--write-config` | flag | 将当前 Embedding 配置写入 `~/.open-mem/config.yaml`（合并模式） | False |
+| `--no-api-key` | flag | 与 `--write-config` 配合使用：跳过写入 api_key 字段，仅写入 base_url 和 model | False |
 
 ### 3.4 输出格式
 
@@ -446,7 +447,7 @@ version: 2.0.0
 - **OPENMEM-018**: `--json` 输出合法 JSON 含 status、memory_id、content、metadata、timestamp
 - **OPENMEM-019**: `--help` 列出所有 10 个子命令
 - **OPENMEM-020**: init 初始化引擎返回维度信息
-- **OPENMEM-021**: init --write-config 将当前 Embedding 配置（base_url、api_key、model）合并写入 `~/.open-mem/config.yaml`
+- **OPENMEM-021**: init --write-config 将当前 Embedding 配置（base_url、api_key、model）合并写入 `~/.open-mem/config.yaml`；带 `--no-api-key` 时跳过 api_key 字段
 - **OPENMEM-022**: init --write-config 读取现有 config.yaml，仅更新 `embedding` 部分，保留其他已有配置
 - **OPENMEM-023**: init 不传 --write-config 时不写入任何配置文件
 

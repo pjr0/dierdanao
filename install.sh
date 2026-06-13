@@ -62,8 +62,18 @@ else
     # 4) Initialize engine if possible
     echo ""
     echo "[STEP] Initializing memory engine..."
+
+    # Build init flags from env vars (set by AI Agent per user consent)
+    INIT_FLAGS="--json"
+    if [ "${OPENMEM_WRITE_CONFIG:-}" = "true" ]; then
+        INIT_FLAGS="$INIT_FLAGS --write-config"
+    fi
+    if [ "${OPENMEM_NO_API_KEY:-}" = "true" ]; then
+        INIT_FLAGS="$INIT_FLAGS --no-api-key"
+    fi
+
     INIT_LOG=$(mktemp)
-    if open-mem init --json >"$INIT_LOG" 2>&1; then
+    if open-mem init $INIT_FLAGS >"$INIT_LOG" 2>&1; then
         echo "[PASS] Memory engine initialized"
     else
         echo "[WARN] Memory engine init failed — Embedding service may not be reachable"

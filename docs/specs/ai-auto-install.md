@@ -83,6 +83,22 @@ AI Agent 通过检查自身可访问的系统特征来自动判断工具类型�
 
 AI Agent 询问 Embedding 服务地址。用户不回答时默认 `http://localhost:8080/v1`。
 
+#### AIINSTALL-003a: Phase 0 — API Key 确认与保存授权
+
+如果用户需要使用非默认 API Key（即非 `sk-noop`），AI Agent 执行以下步骤：
+
+1. **询问 API Key**：`"你的 Embedding 服务需要 API Key 吗？如有请提供，没有则留空。"`
+   - 用户留空 → 使用默认 `sk-noop`，不触发后续流程
+   - 用户提供 key → 记录为 `$API_KEY`
+
+2. **征求保存授权**（仅当 API Key 非默认时）：
+   ```
+   "检测到非默认 API Key。是否将它保存到配置文件 (~/.open-mem/config.yaml)？
+   保存后每次使用无需重复设置；不保存则需要每次通过环境变量传入。"
+   ```
+   - **用户同意保存** → AI 后续使用 `open-mem init --write-config`（写入全部字段）
+   - **用户拒绝保存** → AI 后续使用 `open-mem init --write-config --no-api-key`（不写 api_key），**同时告知用户如何通过环境变量传入**（AIINSTALL-020）
+
 #### AIINSTALL-004: Phase 1 — Python 版本检查（Path A 入口）
 
 AI Agent 在尝试 pip install 前，先检查 Python 版本 >= 3.10：
@@ -158,23 +174,29 @@ git clone 失败时提示用户检查网络连接，稍后重试。
 
 #### AIINSTALL-007: Phase 1 — Embedding 初始化（Path A，含配置持久化）
 
-Path A 成功安装后，AI Agent 设置 Embedding 环境变量并执行初始化（AIINSTALL-019）：
+Path A 成功安装后，AI Agent 设置 Embedding 环境变量并执行初始化（AIINSTALL-019），流程如下：
 
 ```bash
-export OPENMEM_EMBEDDING_BASE_URL=<Phase 0.3 确认的地址>
-export OPENMEM_EMBEDDING_API_KEY=sk-noop
-open-mem init --write-config
+# 1. 设置环境变量（来自 Phase 0.3 / 0.3a 确认值）
+export OPENMEM_EMBEDDING_BASE_URL=$EMBED_URL
+export OPENMEM_EMBEDDING_API_KEY=$API_KEY
+
+# 2. 执行初始化（根据 Phase 0.3a 用户授权决定 --write-config 还是 --no-api-key）
+open-mem init --write-config           # 用户同意保存 API Key
+# 或
+open-mem init --write-config --no-api-key  # 用户拒绝保存 API Key
 ```
 
 行为：
-- 如果用户确认的地址为默认 `http://localhost:8080/v1`，直接运行 `open-mem init`（不写配置）
-- 如果用户确认的地址非默认值，传 `--write-config` 参数，将当前 Embedding 配置（base_url、api_key、model）写入 `~/.open-mem/config.yaml`，合并保留已有配置
-- `--write-config` 写入前会读取现有 config.yaml，仅更新 `embedding` 部分，不覆盖其他配置（如 memory、time_decay）
+- 地址为默认 `http://localhost:8080/v1` → 直接运行 `open-mem init`（不写配置）
+- 地址非默认、用户同意保存 API Key → `open-mem init --write-config`（写入 base_url + api_key + model）
+- 地址非默认、用户拒绝保存 API Key → `open-mem init --write-config --no-api-key`（仅写入 base_url 和 model），**并按 AIINSTALL-020 告知用户环境变量用法**
+- `--write-config` 写入前会读取现有 config.yaml，仅更新 `embedding` 部分，不覆盖其他配置
 
 - 成功 → 继续 Phase 2
 - 失败 → 提示用户检查 Embedding 服务，确认地址是否正确，可重试或手动跳过
 
-Path B 中此步骤由 install.sh 内部处理，AI Agent 无需额外操作。当 install.sh 检测到 `OPENMEM_EMBEDDING_BASE_URL` 已设置时，调用 `open-mem init --write-config --json` 完成写入。
+Path B 中此步骤由 install.sh 内部处理，AI Agent 无需额外操作。install.sh 检测到 `OPENMEM_EMBEDDING_BASE_URL` 已设置时，调用 `open-mem init --write-config --json`。
 
 ---
 
@@ -206,23 +228,51 @@ python3 -c "import dierdanao; print(dierdanao.__version__)" 2>/dev/null || echo 
 
 版本升级或全新安装时继续执行后续步骤。
 
-#### AIINSTALL-019: Phase 1 — Embedding 配置持久化（--write-config）
+#### AIINSTALL-019: Phase 1 — Embedding 配置持久化（--write-config / --no-api-key）
 
 `open-mem init --write-config` 的行为要求：
 
 1. **触发条件**：仅在用户确认的 Embedding 地址非默认 `http://localhost:8080/v1` 时传入 `--write-config`
 2. **读取现有配置**：如果 `~/.open-mem/config.yaml` 已存在，先读取完整内容
 3. **合并写入**：仅更新 `embedding` 部分，保留其他已有配置（如 `memory`、`time_decay`）
-4. **写入内容**：
+4. **写入内容**（取决于是否传 `--no-api-key`）：
+
+   完整写入（不传 `--no-api-key`）：
    ```yaml
    embedding:
      base_url: "<确认的地址>"
      api_key: "<确认的 key 或 sk-noop>"
      model: "default"
    ```
+
+   跳过 api_key（传 `--no-api-key`）：
+   ```yaml
+   embedding:
+     base_url: "<确认的地址>"
+     model: "default"
+   ```
 5. **写入路径**：`~/.open-mem/config.yaml`（来自 `Settings.DEFAULT_CONFIG_PATH`）
 6. **目录创建**：如果 `~/.open-mem/` 不存在，自动创建
 7. **默认值跳过**：地址为默认 `http://localhost:8080/v1` 时，不写入配置文件（避免冗余写入）
+
+#### AIINSTALL-020: Phase 0 — API Key 不保存时的用户指引
+
+当用户拒绝将 API Key 保存到配置文件时，AI Agent 必须在安装流程中（Phase 0.3a 之后、Phase 1 开始前或 Phase 4 收尾时）明确告知用户如何通过环境变量传入：
+
+```
+你的 API Key 没有保存到配置文件。
+每次使用 open-mem 前，需要设置环境变量：
+
+  export OPENMEM_EMBEDDING_API_KEY=你的APIKey
+
+也可以将此行添加到 shell 配置文件（~/.bashrc、~/.zshrc 等）
+使其永久生效，无需每次手动设置。
+```
+
+指引输出要求：
+- 使用用户能直接复制粘贴的命令格式
+- 说明临时设置（当前会话）和永久设置（写入 shell profile）两种方式
+- 告知配置文件路径 `~/.open-mem/config.yaml`，以便用户后续可手动编辑添加
 
 ---
 
@@ -451,9 +501,11 @@ Phase 1 入口
 | 变更 | 说明 |
 |------|------|
 | 版本检测 | 新增 AIINSTALL-017~018：所有安装路径执行前读取当前版本，安装后对比报告（全新/升级/已最新） |
-| 配置持久化 | 新增 AIINSTALL-019：`open-mem init --write-config` 将 Embedding 配置写入 `~/.open-mem/config.yaml`（合并模式） |
+| 配置持久化 | 新增 AIINSTALL-019：`open-mem init --write-config` 将 Embedding 配置写入 `~/.open-mem/config.yaml`（合并模式），支持 `--no-api-key` 跳过敏感字段 |
+| API Key 确认与授权 | 新增 AIINSTALL-003a：Phase 0 增加 API Key 询问 + 用户保存授权流程 |
+| 用户指引 | 新增 AIINSTALL-020：用户拒绝保存 API Key 时，AI 告知环境变量用法 |
 | AIINSTALL-005 更新 | Path A 增加版本读取和对比步骤，已最新时跳过后续操作 |
-| AIINSTALL-007 更新 | `open-mem init` → `open-mem init --write-config`（非默认地址时） |
+| AIINSTALL-007 更新 | `open-mem init` → `open-mem init --write-config`（非默认地址时），根据授权决定 `--no-api-key` |
 | AIINSTALL-012 更新 | install.sh 增加版本检测 + 对比报告逻辑 |
 | 决策树更新 | Phase 1 决策树增加版本检测分支 |
 

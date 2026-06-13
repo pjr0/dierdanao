@@ -33,7 +33,28 @@
 
 > "你的 Embedding 服务地址是什么？"
 
-用户不回答则默认 `http://localhost:8080/v1`。记录此值，稍后通过环境变量 `OPENMEM_EMBEDDING_BASE_URL` 传入。
+用户不回答则默认 `http://localhost:8080/v1`。记录此值为 `$EMBED_URL`。
+
+### 0.4 API Key（可选）
+
+> "你的 Embedding 服务需要 API Key 吗？如有请提供，没有则留空。"
+
+- 用户留空 → 使用默认 `sk-noop`，不触发后续询问
+- 用户提供 Key → 记录为 `$API_KEY`，然后继续：
+
+> "检测到非默认 API Key。是否将它保存到配置文件 (~/.open-mem/config.yaml)？保存后每次使用无需重复设置；不保存则需要每次通过环境变量传入。"
+
+- **用户同意保存** → 后续使用 `open-mem init --write-config`，写入全部配置到文件
+- **用户拒绝保存** → 后续使用 `open-mem init --write-config --no-api-key`（配置文件不含 api_key），同时告知用户：
+
+```
+你的 API Key 没有保存到配置文件。
+每次使用 open-mem 前，需要设置环境变量：
+
+  export OPENMEM_EMBEDDING_API_KEY=你的APIKey
+
+也可以将此行添加到 ~/.bashrc 或 ~/.zshrc 使其永久生效。
+```
 
 ---
 
@@ -94,10 +115,16 @@ install.sh 内部会自动先尝试 `pip install dierdanao`（PyPI），失败�
 - 看到 `[WARN]` → 继续，但记住警告内容
 - 脚本以非零退出码结束时 → 捕获最后 20 行输出，查速查表
 
-如果 install.sh 提示需要设置环境变量，在后续命令前 export：
+在运行 install.sh 前，将 Phase 0 确认的 Embedding 配置和写入授权通过环境变量传入：
+
 ```bash
-export OPENMEM_EMBEDDING_BASE_URL=<Phase 0.3 确认的地址>
-export OPENMEM_EMBEDDING_API_KEY=sk-noop
+# Embedding 地址和 API Key
+export OPENMEM_EMBEDDING_BASE_URL=$EMBED_URL
+export OPENMEM_EMBEDDING_API_KEY=$API_KEY
+
+# 配置写入授权（由 Phase 0.4 用户决定决定）
+export OPENMEM_WRITE_CONFIG=true                    # 地址非默认时启用
+export OPENMEM_NO_API_KEY=false                     # true=不保存 api_key 到 config
 ```
 
 **注意**：Path B 的 install.sh 内部已处理 Embedding 初始化，无需手动执行下方 Embedding init 步骤。安装完成后直接跳到 **Phase 2**。
@@ -109,10 +136,23 @@ export OPENMEM_EMBEDDING_API_KEY=sk-noop
 Path A（PyPI 安装）成功后，执行以下初始化：
 
 ```bash
-export OPENMEM_EMBEDDING_BASE_URL=<Phase 0.3 确认的地址>
-export OPENMEM_EMBEDDING_API_KEY=sk-noop
-open-mem init
+# 设置环境变量（来自 Phase 0.3 / 0.4 确认值）
+export OPENMEM_EMBEDDING_BASE_URL=$EMBED_URL
+export OPENMEM_EMBEDDING_API_KEY=$API_KEY
+
+# 根据 Phase 0.4 用户授权，选择对应命令
+open-mem init --write-config                        # 用户同意保存 API Key
+# 或
+open-mem init --write-config --no-api-key           # 用户拒绝保存 API Key
+# 或（地址为默认时）
+open-mem init                                       # 不写入配置文件
 ```
+
+**关于 `--write-config`：**
+- 地址非默认 `http://localhost:8080/v1` 时传入 `--write-config`
+- 用户同意保存 API Key → 全部字段写入 `~/.open-mem/config.yaml`
+- 用户拒绝保存 API Key → 传 `--no-api-key`，仅写 base_url 和 model，api_key 不留文件
+- 默认地址时不传此参数，不写入配置文件
 
 - 成功 → 继续 Phase 2
 - 失败 → 提示用户检查 Embedding 服务地址是否正确，确认服务是否在运行，可重试
@@ -213,7 +253,8 @@ rm -rf /tmp/dierdanao-install
 | Python 包验证 | `python3 -c "import dierdanao; print(dierdanao.__version__)"` |
 | 回退：克隆仓库（Path B） | `git clone https://gitee.com/pjr0/dierdanao.git /tmp/dierdanao-install` |
 | 回退：安装脚本 | `cd /tmp/dierdanao-install && bash install.sh` |
-| Embedding 初始化（Path A） | `export OPENMEM_EMBEDDING_BASE_URL=http://localhost:8080/v1 && open-mem init` |
+| Embedding 初始化（Path A, 保存 Key） | `export OPENMEM_EMBEDDING_BASE_URL=http://... && export OPENMEM_EMBEDDING_API_KEY=xxx && open-mem init --write-config` |
+| Embedding 初始化（Path A, 不保存 Key） | `export OPENMEM_EMBEDDING_BASE_URL=http://... && export OPENMEM_EMBEDDING_API_KEY=xxx && open-mem init --write-config --no-api-key` |
 | 部署技能 | `dierdanao init --tool claude-code` |
 | 验证 | `open-mem-doctor --output json` |
 | 清理 | `rm -rf /tmp/dierdanao-install` |
