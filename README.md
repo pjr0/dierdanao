@@ -43,9 +43,26 @@ https://gitee.com/pjr0/dierdanao/raw/main/AI-INSTALL.md
 
 如果无法访问 Gitee，也可以复制仓库中的 [`AI-INSTALL.md`](https://gitee.com/pjr0/dierdanao/raw/main/AI-INSTALL.md) 文件内容直接粘贴给 AI。
 
-> 注意：AI 需要能访问 gitee.com 来 git clone 仓库。如果网络受限，请先手动下载仓库再让 AI 安装。
+> AI 会优先从 PyPI（`pip install dierdanao`）安装，仅在 PyPI 不可达时回退到 git clone。无需 Gitee 访问即可完成安装。
 
 ### 手动安装
+
+**方式一：PyPI 安装（推荐）**
+
+```bash
+pip install dierdanao
+dierdanao init           # 部署 AI Agent 技能
+```
+
+需要 Embedding 服务时设置环境变量再执行初始化：
+
+```bash
+export OPENMEM_EMBEDDING_BASE_URL=http://localhost:8080/v1
+export OPENMEM_EMBEDDING_API_KEY=sk-noop
+open-mem init
+```
+
+**方式二：源码安装（备选）**
 
 ```bash
 git clone https://gitee.com/pjr0/dierdanao.git

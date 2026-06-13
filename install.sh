@@ -24,18 +24,25 @@ if [ "$PY_MAJOR" -lt 3 ] || { [ "$PY_MAJOR" -eq 3 ] && [ "$PY_MINOR" -lt 10 ]; }
 fi
 echo "[PASS] Python >= 3.10"
 
-# 2) Install package
+# 2) Install package (PyPI first, local build as fallback)
 echo ""
-echo "[STEP] Installing dierdanao..."
+echo "[STEP] Installing dierdanao (via PyPI)..."
 PIP_LOG=$(mktemp)
-if $PYTHON -m pip install -e . >"$PIP_LOG" 2>&1; then
+if $PYTHON -m pip install dierdanao >"$PIP_LOG" 2>&1; then
     tail -3 "$PIP_LOG"
-    echo "[PASS] dierdanao installed"
+    echo "[PASS] dierdanao installed from PyPI"
 else
-    echo "[FAIL] pip install failed. Last 20 lines:"
-    tail -20 "$PIP_LOG"
-    rm -f "$PIP_LOG"
-    exit 1
+    echo "[INFO] PyPI install failed, falling back to local build..."
+    echo "[STEP] Installing dierdanao (from local source)..."
+    if $PYTHON -m pip install -e . >"$PIP_LOG" 2>&1; then
+        tail -3 "$PIP_LOG"
+        echo "[PASS] dierdanao installed from local source"
+    else
+        echo "[FAIL] pip install failed. Last 20 lines:"
+        tail -20 "$PIP_LOG"
+        rm -f "$PIP_LOG"
+        exit 1
+    fi
 fi
 rm -f "$PIP_LOG"
 

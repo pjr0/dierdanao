@@ -37,7 +37,41 @@
 
 ---
 
-## Phase 1: 获取代码并安装依赖
+## Phase 1: 安装 dierdanao 包
+
+### 第一步：检查 Python 版本
+
+```bash
+python3 --version
+```
+
+确认版本 >= 3.10。如果低于 3.10，提示用户升级 Python 后重试。
+
+### 第二步：尝试 PyPI 安装（Path A — 快速通道）
+
+```bash
+pip install dierdanao
+```
+
+**成功**（退出码 0）：
+
+验证安装完整性：
+```bash
+dierdanao --help
+python3 -c "import dierdanao; print(dierdanao.__version__)"
+```
+
+验证通过后，继续 **Embedding 初始化**（见下方），然后跳到 **Phase 2**。
+
+**失败**（退出码非零）：
+
+捕获错误信息，切换到 **Path B 回退通道**。
+
+---
+
+### 回退通道（Path B）：git clone + install.sh
+
+仅在 PyPI 安装失败时执行。
 
 ```bash
 # 1. 清理旧临时目录（如果存在）
@@ -48,9 +82,11 @@ git clone https://gitee.com/pjr0/dierdanao.git /tmp/dierdanao-install
 ```
 
 ```bash
-# 3. 进入目录并执行安装脚本
+# 3. 执行安装脚本
 cd /tmp/dierdanao-install && bash install.sh
 ```
+
+install.sh 内部会自动先尝试 `pip install dierdanao`（PyPI），失败后再尝试 `pip install -e .`（从本地仓库源码安装）。
 
 **监控 install.sh 输出：**
 - 每行以 `[CHECK]` / `[STEP]` / `[PASS]` / `[FAIL]` / `[WARN]` 开头
@@ -63,6 +99,23 @@ cd /tmp/dierdanao-install && bash install.sh
 export OPENMEM_EMBEDDING_BASE_URL=<Phase 0.3 确认的地址>
 export OPENMEM_EMBEDDING_API_KEY=sk-noop
 ```
+
+**注意**：Path B 的 install.sh 内部已处理 Embedding 初始化，无需手动执行下方 Embedding init 步骤。安装完成后直接跳到 **Phase 2**。
+
+---
+
+### Embedding 初始化（仅 Path A 需要）
+
+Path A（PyPI 安装）成功后，执行以下初始化：
+
+```bash
+export OPENMEM_EMBEDDING_BASE_URL=<Phase 0.3 确认的地址>
+export OPENMEM_EMBEDDING_API_KEY=sk-noop
+open-mem init
+```
+
+- 成功 → 继续 Phase 2
+- 失败 → 提示用户检查 Embedding 服务地址是否正确，确认服务是否在运行，可重试
 
 ---
 
@@ -118,14 +171,15 @@ open-mem-doctor --output json
 
 ## Phase 4: 收尾
 
+仅 Path B（git clone 安装）需要清理临时目录：
+
 ```bash
-# 删除临时仓库
 rm -rf /tmp/dierdanao-install
 ```
 
-向用户报告最终结果：
+向用户报告最终结果，包含安装方式、版本号、检查结果：
 
-> "dierdanao 安装完成！你现在可以开始使用 open-mem 记忆引擎了。试试对我说：'帮我把刚才讨论的内容记下来'。"
+> "dierdanao 安装完成！（安装方式：PyPI / git clone，版本：X.Y.Z，14 项检查全部通过）你现在可以开始使用 open-mem 记忆引擎了。试试对我说：'帮我把刚才讨论的内容记下来'。"
 
 ---
 
@@ -133,12 +187,15 @@ rm -rf /tmp/dierdanao-install
 
 | 症状 | 可能原因 | 行动 |
 |------|---------|------|
+| `pip install dierdanao` 失败（网络错误） | PyPI 不可达 | 切换到 Path B git clone 方式安装 |
+| `pip install dierdanao` 失败（依赖冲突） | 已有包版本不兼容 | 创建虚拟环境：`python3 -m venv /tmp/dierdanao-venv && source /tmp/dierdanao-venv/bin/activate && pip install dierdanao`，仍失败则切 Path B |
+| `pip install dierdanao` 成功但 `dierdanao --help` 失败 | 安装不完整 | 切换到 Path B git clone 方式安装 |
 | `git clone` 失败（网络错误） | Gitee 不可达 | 检查网络连接，稍后重试 |
 | `git clone` 失败（已存在） | 上次安装残留 | `rm -rf /tmp/dierdanao-install` 后重试 |
 | `pip install` 失败（权限） | 用户 pip 需要特殊权限 | 尝试 `pip install --user -e .`，或提示用户加 `sudo` |
 | `pip install` 失败（Python 版本） | Python < 3.10 | 检查 `python3 --version`，提示用户安装 Python >= 3.10 |
-| `pip install` 失败（依赖冲突） | 已有包版本不兼容 | 建议使用虚拟环境：`python3 -m venv /tmp/dierdanao-venv && source /tmp/dierdanao-venv/bin/activate` |
-| `open-mem init` 失败 | Embedding 服务不可达 | 检查 `OPENMEM_EMBEDDING_BASE_URL` 是否正确，确认 Embedding 服务在运行 |
+| `open-mem init` 失败（Path A） | Embedding 服务不可达 | 检查 `OPENMEM_EMBEDDING_BASE_URL` 是否正确，确认 Embedding 服务在运行 |
+| `open-mem init` 失败（Path B / install.sh） | Embedding 服务不可达 | 检查 `OPENMEM_EMBEDDING_BASE_URL`，确认 Embedding 服务在运行，或设置后重试 |
 | `dierdanao` 命令找不到 | PATH 未刷新 | 执行 `hash -r`（bash/zsh）或 `rehash`（fish），或用 `python3 -m dierdanao` 代替 |
 | `import faiss` 失败 | 缺少系统库 | Linux: `apt install libopenblas-dev`；macOS: `brew install openblas` |
 | `open-mem-doctor` 某项 FAIL | 具体看 `status` 字段 | 根据失败检查项的描述排查，常见：Embedding 不通、数据目录权限不足 |
@@ -151,8 +208,12 @@ rm -rf /tmp/dierdanao-install
 
 | 步骤 | 命令 |
 |------|------|
-| 克隆 | `git clone https://gitee.com/pjr0/dierdanao.git /tmp/dierdanao-install` |
-| 安装 | `cd /tmp/dierdanao-install && bash install.sh` |
+| 检查 Python 版本 | `python3 --version` |
+| PyPI 安装（Path A） | `pip install dierdanao` |
+| Python 包验证 | `python3 -c "import dierdanao; print(dierdanao.__version__)"` |
+| 回退：克隆仓库（Path B） | `git clone https://gitee.com/pjr0/dierdanao.git /tmp/dierdanao-install` |
+| 回退：安装脚本 | `cd /tmp/dierdanao-install && bash install.sh` |
+| Embedding 初始化（Path A） | `export OPENMEM_EMBEDDING_BASE_URL=http://localhost:8080/v1 && open-mem init` |
 | 部署技能 | `dierdanao init --tool claude-code` |
 | 验证 | `open-mem-doctor --output json` |
 | 清理 | `rm -rf /tmp/dierdanao-install` |
